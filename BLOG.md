@@ -1,36 +1,48 @@
 # PyRUA-Duplex
 
-Letting robots think, act, and change their minds in real time
+Real-time voice control for robots in motion
 
 Yintianrun Zhang · Kewei Zhang · Wenbo Huang · Guodong Lv · Ruiyang Si · Ye Huang · Shukai Gong · Feixiang Ruan · Jiayu Huang · Hao Chen · Yichen Liu · Daquan Zhou
 
 DAGroup, Peking University · December 2026
 
-[Read the article](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html) · [Open the editor](https://ytr-zhang.github.io/pyrua-duplex-preview/)
+[Read the article](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html) · [Open the editor](https://ytr-zhang.github.io/pyrua-duplex-preview/edit.html)
 
-[Watch the paired goal change](assets/redirect.mp4)
+## Dual-arm Franka robot
 
-Both runs use the same PyRUA-Coder 1.0 weights and robot tools. The markers show when each harness receives the new instruction at its tenth LIBERO simulation step.
+[Overview · 0:22](assets/franka.mp4)
 
-Imagine asking a robot to put a wine bottle on top of a drawer. The arm starts reaching. A moment later you change your mind. *“Actually, put the bowl on the stove.”*
+Change the destination, move an object or guide a handover by voice.
 
-With **PyRUA Coder Harness**, the gripper keeps reaching for the bottle. The robot takes **19 more steps** on the old task before the current block of code finishes. With **PyRUA-Duplex+Coder**, it takes **none**.
+[Change the goal · 0:34](assets/redirect-live.mp4)
 
-Both robots eventually put the bowl on the stove. If we had only checked the final state, we would have missed the difference.
+The speaker redirects the blue pen from its holder to an open palm.
 
-We built **PyRUA-Duplex** to give a robot a chance to reconsider a program while it’s running. We changed how the robot executes code and handles feedback, keeping the 27B [PyRUA-Coder 1.0](https://dagroup-pku.github.io/PyRUA-Lean/coder/) model and robot tools fixed.
+[Move the pen holder · 0:44](assets/bimanual.mp4)
 
-## On the real robot
+One arm holds the bottle while the other moves the pen holder and picks up the blue pen.
 
-[Watch the four-part reel with original audio](assets/real-voice.mp4)
+[Adjust the reach · 0:46](assets/refine.mp4)
 
-0:00 Pen handover · 0:19 Two-arm coordination · 0:48 Bottle handover · 1:21 Change of goal
+Six spoken cues guide the white bottle over the blue one, then into the speaker’s hand.
 
-## Why wait for a whole program?
+[Release on cue · 0:24](assets/handover.mp4)
 
-A coding agent controls a robot by writing Python. A typical turn might locate a bottle, compute a grasp, and move the gripper. In the original runtime, the model finishes writing the entire cell before the robot can run its first line. Once that cell starts, a new instruction has to wait its turn.
+The gripper holds the red pen above an open palm until the speaker says to let go.
 
-There are two places to save time here. We can start useful work as soon as a statement is complete. And we can stop doing work as soon as it becomes obsolete.
+*“Wait. Put the blue pen in my hand instead.”*
+
+The gripper is already above the pen holder when the speaker changes the destination. The robot keeps its grip, moves to the open palm and releases the pen.
+
+A new instruction can also refine a movement or give the other arm a job. In one trial, the robot keeps a bottle in the air while moving a pen holder across the table.
+
+The overview is edited. Each of the four trials runs continuously at its recorded speed, with Mandarin speech and English subtitles.
+
+## How Duplex responds mid-action
+
+A coding agent controls the robot by writing Python. A single cell can locate a bottle, plan a grasp and move the gripper. In a turn-based runtime, execution waits for the whole cell. Once it starts, a new instruction waits for the cell to finish.
+
+**PyRUA-Duplex** starts work as soon as a statement is ready and interrupts it when the goal changes. We keep the 27B [PyRUA-Coder 1.0](https://dagroup-pku.github.io/PyRUA-Lean/coder/) model and robot tools fixed.
 
 ![When the goal changes](assets/pipeline_duplex.svg)
 
@@ -48,9 +60,19 @@ The bottle may shift between the first image and the grasp. Our **non-privileged
 
 ### Know when to stop
 
-A request for the bowl changes the task itself. Now tracking the bottle more accurately won’t help. Duplex interrupts the current action, cancels outstanding generation, and tells the next turn what actually ran. A line of code that the model wrote but never executed shouldn’t convince it that it’s holding a bottle.
+When the speaker asks for a handover instead of a drop into the pen holder, the destination changes. Duplex interrupts the current action, cancels outstanding generation and tells the next turn which statements actually ran.
 
-We call this *full-duplex execution*. The runtime can take in feedback while the robot acts. A new goal can start a fresh model turn using an ordinary streaming API. We can do this without training the model to accept new inputs mid-generation.
+This is *full-duplex execution*. The robot can receive feedback while it acts. A new goal starts a fresh model turn through a streaming API, without retraining the model.
+
+## When does the robot change course?
+
+Both arms start reaching for a wine bottle. At step 10, each receives the same update. *“Actually, put the bowl on the stove.”*
+
+[Watch the paired goal change](assets/redirect.mp4)
+
+Both runs use the same PyRUA-Coder 1.0 weights and tools. Each marker shows the instruction change at simulation step 10.
+
+In this replay, **PyRUA Coder Harness** takes 19 more steps in the old cell. **PyRUA-Duplex+Coder** takes none. Both eventually put the bowl on the stove.
 
 ## What if nobody says anything?
 
@@ -63,6 +85,10 @@ In the moving-bowl replay, the bowl slides about 5.7 cm while the gripper approa
 One of our first trackers would interrupt a successful grasp. It saw the bowl leave the table and concluded that the target had disappeared. In a sense it was right. The robot had just picked it up.
 
 We now retire the bowl’s tabletop location after a confirmed grasp, while continuing to track the destination. The same distinction matters for a slip. An empty gripper closing to push a drawer can look just like fingers closing around an object that fell out. We check whether the gripper was holding something first.
+
+## Simulation results
+
+RT-Bench · 15.6 to 0 extra steps after a goal change, with 2.14× faster median episodes for moving targets. RoboDojo · 1.46× policy speedup on the ten core tasks.
 
 ## How quickly can the robot switch goals?
 
@@ -124,7 +150,7 @@ On LIBERO-Long, the first tool call came **0.65 seconds earlier** and episodes f
 
 In a separate test across four LIBERO suites, both harnesses solved 19 of 20 tasks. Mean episode time fell from 15.58 to 12.56 seconds.
 
-The timing and success rates above come from simulation. The hardware reel shows how a person can steer the robot during a task.
+The timing and success rates above come from simulation. The Franka trials demonstrate voice interaction on hardware.
 
 ## Resources
 

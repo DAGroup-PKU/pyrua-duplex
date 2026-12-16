@@ -153,8 +153,8 @@ const paper=(()=>{
     if(cache.has(clip.id))return cache.get(clip.id);
     const packed=document.getElementById('robot-video-'+clip.id);
     if(packed)return packed.textContent;
-    if(clip.asset==='real-voice'){
-      const path='assets/real-voice.mp4';
+    if(clip.asset&&/^[a-z0-9-]+$/.test(clip.asset)){
+      const path='assets/'+clip.asset+'.mp4';
       if(!forExport)return path;
       const response=await fetch(path);
       if(!response.ok)throw Error('The real robot video is unavailable.');
@@ -164,63 +164,102 @@ const paper=(()=>{
     }
     try{return await filmDB(clip.id)}catch{return null}
   }
-  async function showFilms(preferred){
-    const clips=state.films||[];
-    const section=q('#real'),deck=q('.film-deck'),tabs=q('.switch',deck),video=q('video',deck),label=q('.film-caption');
-    const draft=editor&&!document.body.classList.contains('studio-clean');
+  // A shared player loads only the selected recording. Never advance a trial automatically.
+  const filmSection=q('#real'),deck=q('.film-deck'),tabs=q('.takes',deck),video=q('video',deck),label=q('.film-caption',deck);
+  const stage=q('.real-stage',deck),launch=q('.launch',deck),captionToggle=q('.caption-toggle',deck),save=q('.film-file',deck);
+  let english=true,track,hasTrack=false,spoken=null;
+  function prepareCaptions(f){
+    if(!track)track=video.addTextTrack('subtitles','English','en');
+    track.mode='hidden';
+    for(const cue of Array.from(track.cues||[]))track.removeCue(cue);
+    hasTrack=!!(f.asset&&f.cues?.length&&window.VTTCue);
+    captionToggle.hidden=!hasTrack;
+    if(hasTrack){
+      for(const [a,b,text] of f.cues){
+        const cue=new VTTCue(a,b,text);
+        cue.line=69;cue.position=50;cue.size=90;cue.align='center';
+        track.addCue(cue);
+      }
+    }
+    track.mode=english&&hasTrack?'showing':'disabled';
+    captionToggle.setAttribute('aria-pressed',String(english));
+  }
+  captionToggle.onclick=()=>{
+    english=!english;
+    if(track)track.mode=english?'showing':'disabled';
+    captionToggle.setAttribute('aria-pressed',String(english));
+  };
+  function watch(){
+    if(video.ended)video.currentTime=0;
+    video.controls=true;
+    video.play().catch(()=>{launch.hidden=false;video.controls=true});
+  }
+  launch.onclick=watch;
+  video.onplay=()=>{launch.hidden=true;video.controls=true};
+  video.onended=()=>{video.controls=false;launch.hidden=false;launch.querySelector('span').textContent='Replay'};
+  video.onerror=()=>{if(video.getAttribute('src')){label.hidden=false;label.textContent='This video could not load. Select a different take or open the MP4 directly.'}};
+  const visibility=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting&&!document.fullscreenElement&&!video.webkitDisplayingFullscreen)video.pause();
+  });
+  visibility.observe(stage);
+  function drawTabs(clips,selected){
+    tabs.replaceChildren();
+    for(const [idx,f] of clips.entries()){
+      const b=document.createElement('button');b.type='button';b.dataset.film=f.id;
+      b.setAttribute('aria-pressed',String(f.id===selected.id));b.setAttribute('aria-controls','franka-film');
+      const cover=document.getElementById('real-poster-'+f.id);
+      if(f.asset&&cover){
+        const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src=cover.textContent;b.append(thumb);
+      }else if(f.asset){
+        const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src='assets/'+f.asset+'.jpg';b.append(thumb);
+      }else{
+        const count=document.createElement('span');count.textContent=String(idx+1).padStart(2,'0');b.append(count);
+      }
+      const text=document.createElement('span');text.className='take-name';text.textContent=f.label;b.append(text);
+      if(f.duration){const time=document.createElement('span');time.className='take-time';time.textContent=f.duration;b.append(time)}
+      b.onclick=()=>showFilms(f.id,true);
+      tabs.append(b);
+    }
+  }
+  async function showFilms(preferred,start=false){
+    const clips=state.films||[], draft=editor&&!document.body.classList.contains('studio-clean');
     const token=++request;
-    const nav=q('.nav-real');
-    if(nav)nav.hidden=!clips.length;
-    section.hidden=!draft&&!clips.length;
-    deck.hidden=!clips.length;tabs.hidden=clips.length<2;tabs.replaceChildren();
+    q('.nav-real').hidden=!clips.length;
+    filmSection.hidden=!draft&&!clips.length;
+    deck.hidden=!clips.length;tabs.hidden=clips.length<2;
     q('.film-reserve').hidden=!draft||!!clips.length;
     q('.manage-films').hidden=!draft||!clips.length;
     if(!clips.length){
-      video.pause();video.removeAttribute('src');video.load();
+      video.pause();video.removeAttribute('src');video.load();tabs.replaceChildren();
       if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;selectedID=null;return;
     }
     const clip=clips.find(x=>x.id===(preferred||selectedID))||clips[0];
-    for(const f of clips){
-      const b=document.createElement('button');b.type='button';b.textContent=f.label;
-      b.setAttribute('aria-pressed',String(f===clip));b.onclick=()=>showFilms(f.id);tabs.append(b);
-    }
+    if(!start||tabs.children.length!==clips.length)drawTabs(clips,clip);
+    else for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.film===clip.id));
     label.textContent=clip.caption;label.hidden=!clip.caption;
     video.setAttribute('aria-label',clip.label);
-    if(clip.id===selectedID&&video.getAttribute('src'))return;
-    const chapters=q('.chapters',deck);
-    chapters.replaceChildren();
-    chapters.hidden=clip.asset!=='real-voice';
-    video.removeAttribute('poster');
-    video.ontimeupdate=null;
-    if(!chapters.hidden){
-      const poster=document.getElementById('real-poster');
-      video.poster=poster?poster.textContent:'assets/real-voice.jpg';
-      const parts=[[0,'0:00','Pen handover'],[19.2,'0:19','Two-arm coordination'],[48,'0:48','Bottle handover'],[81.6,'1:21','Change of goal']];
-      function updateChapter(){
-        parts.forEach(([at],i)=>chapters.children[i].setAttribute('aria-pressed',String(video.currentTime>=at&&(!parts[i+1]||video.currentTime<parts[i+1][0]))));
-      }
-      parts.forEach(([at,when,name])=>{
-        const b=document.createElement('button');b.type='button';
-        const stamp=document.createElement('span');stamp.textContent=when;b.append(stamp,document.createTextNode(name));
-        b.onclick=()=>{video.currentTime=at;video.play().catch(()=>{});updateChapter()};
-        chapters.append(b);
-      });
-      video.ontimeupdate=updateChapter;
-      updateChapter();
+    launch.setAttribute('aria-label','Play '+clip.label+' with sound');
+    launch.querySelector('span').textContent=clip.asset==='franka'?'Play overview':'Play video';
+    if(clip.id===selectedID&&video.getAttribute('src')){
+      if(start){video.currentTime=0;watch()}
+      return;
     }
-    video.pause();
+    video.pause();video.removeAttribute('poster');
+    const poster=document.getElementById('real-poster-'+clip.id);
+    if(clip.asset)video.poster=poster?.textContent||'assets/'+clip.asset+'.jpg';
+    launch.hidden=false;video.controls=false;
     const file=await resolveFilm(clip);
     if(token!==request)return;
-    selectedID=clip.id;video.hidden=!file;
-    if(videoURL)URL.revokeObjectURL(videoURL);
-    videoURL=null;
+    selectedID=clip.id;video.hidden=!file;save.hidden=!file;
+    if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;
     if(!file){video.removeAttribute('src');label.hidden=false;label.textContent='This local clip is unavailable. Please select the video again.';return}
     if(typeof file==='string')video.src=file;
     else {videoURL=URL.createObjectURL(file);video.src=videoURL}
-    video.load();
+    save.href=video.src;save.download=(clip.asset||clip.id)+(String(file.type).includes('webm')?'.webm':'.mp4');
+    video.load();prepareCaptions(clip);
+    if(start)watch();
   }
   showFilms();
-
   return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm};
 
 })();

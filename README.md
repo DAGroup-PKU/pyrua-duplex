@@ -1,7 +1,18 @@
 # PyRUA-Duplex
 
-[Editable preview](https://ytr-zhang.github.io/pyrua-duplex-preview/) · [Reader](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html) · [Article text](BLOG.md) · [BibTeX](PyRUA-Duplex.bib)
+[Research preview](https://ytr-zhang.github.io/pyrua-duplex-preview/) · [Reader](read.html) · [Editor](edit.html) · [Article text](BLOG.md) · [BibTeX](PyRUA-Duplex.bib)
 
-The homepage and `edit.html` both open the editor. They use browser-local drafts. Use **Export** to share a new HTML file. Only a repository update changes the published version. The reader at `read.html` shows the published text independently of local edits.
+## Real-time voice control on a dual-arm Franka robot
+
+Watch the [22-second overview](assets/franka.mp4) or choose a continuous trial. All four clips run at recorded speed and include enhanced Mandarin speech. The player provides English captions.
+
+- [Change the goal](assets/redirect-live.mp4)
+- [Move the pen holder](assets/bimanual.mp4)
+- [Adjust the reach](assets/refine.mp4)
+- [Release on cue](assets/handover.mp4)
+
+The hardware demonstrations are qualitative. The paired comparisons and benchmark results come from simulation.
+
+The homepage opens in reading mode. The footer provides access to draft editing. Open [edit.html](edit.html) to start in editing mode. Changes stay in the browser until export. The [reader](read.html) always displays the published version.
 
 [Vector diagram](assets/pipeline_duplex.svg) · [4000 × 1680 PNG](assets/pipeline_duplex.png) · [Duplex source](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex)

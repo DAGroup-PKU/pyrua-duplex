@@ -228,7 +228,7 @@ function startWorkbench(paper){
   function outline(){
     heading('Sections');
     note('Choose a section, then click a title, paragraph, caption or table cell to edit it. Use the text toolbar to insert or remove a block.');
-    for(const [id,label] of [['top','Title and byline'],['tldr','Opening'],['real','Real robot videos'],['method'],['demos'],['reaction','RT-Bench'],['transfer'],['max','LIBERO-MAX'],['long','LIBERO-Long'],['resources'],['citation']]){
+    for(const [id,label] of [['top','Title and byline'],['real','Real robot videos'],['tldr','Opening'],['method'],['sim','Simulation · LIBERO'],['demos'],['results','Simulation results'],['reaction','RT-Bench'],['transfer'],['max','LIBERO-MAX'],['long','LIBERO-Long'],['resources'],['citation']]){
       const n=id==='top'?$('.opening'):document.getElementById(id);
       main.append(button(label||$('h2',n).textContent,()=>id==='real'?openPanel('films'):jump(n),'ed-list'));
     }
@@ -379,7 +379,7 @@ function startWorkbench(paper){
 
   function filmPanel(){
     heading('Real robot videos');
-    note('Add one edited reel or two to three separate demonstrations. With one video the section has no tabs. It stays hidden in the reader until you add footage.');
+    note('Arrange a short overview and up to four individual trials. The first video opens by default.');
     const entry=(replace=-1)=>{
       const picker=el('input');picker.type='file';picker.multiple=replace<0;
       picker.accept='video/mp4,video/webm';picker.hidden=true;
@@ -387,7 +387,7 @@ function startWorkbench(paper){
       picker.onchange=async()=>{
         const list=[...picker.files];
         if(!list.length)return;
-        if(replace<0&&s.films.length+list.length>3)return notify('Choose up to three videos in total.');
+        if(replace<0&&s.films.length+list.length>5)return notify('Choose up to five videos in total.');
         if(list.some(f=>!['video/mp4','video/webm'].includes(f.type)))return notify('Choose MP4 or WebM video files.');
         b.disabled=true;b.textContent='Saving…';
         const added=[];
@@ -398,7 +398,7 @@ function startWorkbench(paper){
           added.push({id,label:'Demo '+(s.films.length+added.length+1),caption:'',size:f.size});
         }
         before();
-        if(replace>=0&&s.films[replace])s.films[replace]={...s.films[replace],asset:null,id:added[0].id,size:added[0].size};
+        if(replace>=0&&s.films[replace])s.films[replace]={...s.films[replace],asset:null,cues:[],duration:null,id:added[0].id,size:added[0].size};
         else s.films.push(...added);
         store();paper.showFilms(added[0].id);sync();
         openPanel('films');jump($('#real'));
@@ -406,7 +406,7 @@ function startWorkbench(paper){
       };
       main.append(picker);return b;
     };
-    if(s.films.length<3)main.append(entry());
+    if(s.films.length<5)main.append(entry());
     note('MP4 (H.264) or WebM. The files stay in this browser and travel with exported HTML.');
     s.films.forEach((item,i)=>{
       const row=el('div',undefined,'ed-film');
@@ -484,7 +484,7 @@ function startWorkbench(paper){
         }
       }
       root.querySelectorAll('script[id^="robot-video-"]').forEach(n=>n.remove());
-      if(!user.films.some(f=>f.asset==='real-voice'))root.querySelector('#real-poster')?.remove();
+      root.querySelectorAll('[id^=real-poster-]').forEach(n=>{if(!user.films.some(f=>'real-poster-'+f.id===n.id))n.remove()});
       for (const clip of user.films) {
         b.textContent='Packing robot videos…';
         const existing=document.getElementById('robot-video-'+clip.id);
@@ -530,7 +530,11 @@ function startWorkbench(paper){
   }
   $$('.manage-films, .film-reserve button').forEach(b=>b.onclick=()=>openPanel('films'));
   sync();markNotes();historyState();
+  if(location.pathname.endsWith('/')||location.pathname.endsWith('/index.html')){
+    clean(true);
+    $('footer').append(resume);document.title=document.title.replace(' · Editor','');
+  }
   if(!location.hash)status.textContent='Local draft';
   try{if(localStorage.getItem(paper.key))status.textContent='Saved locally'}catch{}
-  if(['#citation','#pipeline','#real','#tldr','#results','#reaction','#transfer','#long','#max','#demos','#method','#resources','#transfer'].includes(location.hash))$(location.hash).scrollIntoView({behavior:'instant'});
+  if(['#citation','#sim','#pipeline','#real','#tldr','#results','#reaction','#transfer','#long','#max','#demos','#method','#resources','#transfer'].includes(location.hash))$(location.hash).scrollIntoView({behavior:'instant'});
 }

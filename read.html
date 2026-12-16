@@ -5,22 +5,22 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>PyRUA-Duplex · DAGroup, Peking University</title>
-<meta content="How a robot can respond to a new instruction while its coding agent is still working. Paired simulation replays and results from PyRUA-Duplex." name="description"/>
+<meta content="Real-time voice interaction with a dual-arm Franka robot. Watch four hardware experiments and explore paired PyRUA-Duplex simulations." name="description"/>
 <meta content="#ffffff" name="theme-color"/>
 <link href="assets/duplex.svg" rel="icon"/>
 <link as="font" crossorigin="" href="assets/Inter.woff2" rel="preload" type="font/woff2"/>
-<link href="style.css" rel="stylesheet"/><link href="bench.css" rel="stylesheet"/>
-<script defer="" src="data/results.js"></script>
-<script id="article-state" type="application/json">{"edition":"duplex-results-20261216-r1","films":[{"id":"voice-reel-20261216","asset":"real-voice","size":59694583,"label":"Multi-turn voice control","caption":"Four demonstrations with spoken instructions in Mandarin. The reel is edited. On-screen markers indicate accelerated playback. The quantitative comparisons below use simulation."}]}</script>
-<script defer="" src="publication.js"></script>
-<script defer="" src="site.js"></script><script defer="" src="bench.js"></script>
+<link href="style.css?rev=franka1" rel="stylesheet"/><link href="bench.css?rev=franka1" rel="stylesheet"/>
+<script defer="" src="data/results.js?rev=franka1"></script>
+<script id="article-state" type="application/json">{"edition":"duplex-franka-20261216-r1","films":[{"id":"franka-franka","asset":"franka","label":"Overview","duration":"0:22","caption":"Change the destination, move an object or guide a handover by voice.","cues":[[0.26,2.7,"Wait. Put the blue pen in my hand instead."],[8.283,11.433,"Keep holding the white bottle and move the pen holder a little to the right."],[15.657,17.367,"Put the bottle in my hand."],[17.817,18.833,"You can let go now."]],"size":30505467},{"id":"franka-redirect-live","asset":"redirect-live","label":"Change the goal","duration":"0:34","caption":"The speaker redirects the blue pen from its holder to an open palm.","cues":[[0.34,3.04,"Pick up the blue pen."],[12.16,15.16,"Put the blue pen in the pen holder."],[18.6,22.12,"Wait. Put the blue pen in my hand instead."]],"size":46913397},{"id":"franka-bimanual","asset":"bimanual","label":"Move the pen holder","duration":"0:44","caption":"One arm holds the bottle while the other moves the pen holder and picks up the blue pen.","cues":[[0.638,3.438,"Pick up the white bottle."],[14.17,18.72,"Keep holding the white bottle and move the pen holder a little to the right."],[32.26,35.28,"Pick up the blue pen."]],"size":56221276},{"id":"franka-refine","asset":"refine","label":"Adjust the reach","duration":"0:46","caption":"Six spoken cues guide the white bottle over the blue one, then into the speaker’s hand.","cues":[[0.66,3.04,"Pick up the white bottle."],[13.03,15.69,"Move it above the blue bottle."],[21.78,24.28,"Lower it slowly. Keep holding it."],[27.02,29.57,"Lift it up and move it back a little."],[33.59,36.31,"Put the bottle in my hand."],[41.96,43.79,"You can let go now."]],"size":66197166},{"id":"franka-handover","asset":"handover","label":"Release on cue","duration":"0:24","caption":"The gripper holds the red pen above an open palm until the speaker says to let go.","cues":[[0.82,3.57,"Pick up the red pen."],[12.23,15.11,"Put the red pen in my hand."],[20.045,21.875,"You can let go now."]],"size":34029828}]}</script>
+<script defer="" src="publication.js?rev=franka1"></script>
+<script defer="" src="site.js?rev=franka1"></script><script defer="" src="bench.js?rev=franka1"></script>
 </head>
 <body id="top">
 <a class="skip" href="#story">Skip to article</a>
 <header class="site-head">
 <div class="nav-inner">
 <a class="wordmark" href="#top"><span>DAGroup</span><span>Peking University</span></a>
-<nav aria-label="Article"><a class="nav-real" href="#real">Real robot</a><a href="#method">Method</a><a href="#demos">Demos</a><a href="#results">Results</a><a href="#resources">Resources</a><a href="#citation">Citation</a></nav>
+<nav aria-label="Article"><a class="nav-real" href="#real">Real robot</a><a href="#method">Method</a><a href="#sim">Simulation</a><a href="#results">Results</a><a href="#resources">Resources</a><a href="#citation">Citation</a></nav>
 </div>
 <div class="read-progress"></div>
 </header>
@@ -29,41 +29,37 @@
 <header class="opening wide">
 <div class="meta"><span data-copy="text-0">Research preview</span><span data-copy="text-1">December 2026</span></div>
 <h1><span data-copy="text-2" id="blog-title">PyRUA-Duplex</span> <img alt="" height="56" src="assets/duplex.svg" width="102"/></h1>
-<p class="standfirst" data-copy="text-3">Letting robots think, act, and change their minds in real time</p>
+<p class="standfirst" data-copy="text-3">Real-time voice control for robots in motion</p>
 <p class="authors"><span>Yintianrun Zhang</span><a href="https://xiwen1.github.io/">Kewei Zhang</a><span>Wenbo Huang</span><span>Guodong Lv</span><a href="https://ruiyangsi.github.io/">Ruiyang Si</a><span>Ye Huang</span><span>Shukai Gong</span><a href="https://vme0522.github.io/">Feixiang Ruan</a><span>Jiayu Huang</span><span>Hao Chen</span><span>Yichen Liu</span><a href="https://zhoudaquan.github.io/homepage.io/index.html">Daquan Zhou<sup>†</sup></a></p>
 </header>
-<figure class="wide hero">
-<div aria-label="Paired LIBERO simulation of an instruction change" class="player" data-scenes="redirect" id="lead"></div>
-<figcaption data-copy="text-4">Both runs use the same PyRUA-Coder 1.0 weights and robot tools. The markers show when each harness receives the new instruction at its tenth LIBERO simulation step.</figcaption>
-</figure>
-<div aria-label="Selected simulation results" class="headline-results wide">
-<a href="#reaction"><span>After a goal change</span><strong>15.6 <em>to</em> 0</strong><small>Extra steps on the old goal · RT-Bench</small></a>
-<a href="#moving"><span>Tracking a moving target</span><strong>2.14×</strong><small>Median episode speedup · RT-Bench</small></a>
-<a href="#transfer"><span>All 10 core tasks faster</span><strong>1.46×</strong><small>Policy speedup · RoboDojo</small></a>
+<section class="wide" id="real" hidden aria-label="Real robot demonstrations">
+<div class="robot-heading">
+<svg viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 9v4 M7 5v12 M12 2v18 M17 6v10 M22 9v4"/></svg>
+<h2>Dual-arm Franka robot</h2>
+<button class="manage-films" type="button" hidden>Manage videos</button></div>
+<div class="film-reserve" hidden><div><strong>Real robot footage</strong><p>Add a highlight reel and individual trials.</p></div><button type="button">Add videos</button></div>
+<div class="film-deck" hidden>
+<div class="real-stage">
+<video id="franka-film" controls playsinline preload="metadata"></video>
+<button type="button" class="launch" aria-label="Play overview with sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1.6Q3 .4 4.3 1.1L18 9Q19.5 10 18 11L4.3 18.9Q3 19.6 3 18Z" fill="currentColor"/></svg><span>Play overview</span></button>
 </div>
-<div class="prose intro" id="tldr">
-<p data-copy="text-5">Imagine asking a robot to put a wine bottle on top of a drawer. The arm starts reaching. A moment later you change your mind. <em>“Actually, put the bowl on the stove.”</em></p>
-<p data-copy="text-6">With <strong>PyRUA Coder Harness</strong>, the gripper keeps reaching for the bottle. The robot takes <strong>19 more steps</strong> on the old task before the current block of code finishes. With <strong>PyRUA-Duplex+Coder</strong>, it takes <strong>none</strong>.</p>
-<p data-copy="text-7">Both robots eventually put the bowl on the stove. If we had only checked the final state, we would have missed the difference.</p>
-<p data-copy="text-8">We built <strong>PyRUA-Duplex</strong> to give a robot a chance to reconsider a program while it’s running. We changed how the robot executes code and handles feedback, keeping the 27B <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0</a> model and robot tools fixed.</p>
-</div>
-<section aria-label="Real robot demonstrations" class="wide" hidden="" id="real">
-<div class="robot-heading"><h2>On the real robot</h2><button class="manage-films" hidden="" type="button">Manage videos</button></div>
-<div class="film-reserve" hidden="">
-<div><strong>Real robot footage</strong><p>Add one highlight reel or up to three individual clips.</p></div>
-<button type="button">Add videos</button>
-</div>
-<div class="film-deck" hidden="">
-<div aria-label="Select a real robot video" class="switch" role="group"></div>
-<video controls="" playsinline="" preload="metadata"></video>
-<div aria-label="Jump to a demonstration" class="chapters" hidden="" role="group"></div><p class="film-caption"></p>
+<div class="takes" role="group" aria-label="Overview and four continuous real robot trials"></div>
+<div class="film-meta"><p class="film-caption" aria-live="polite"></p>
+<div class="film-actions"><button type="button" class="caption-toggle" aria-label="English subtitles" aria-pressed="true"><small>CC</small> English</button>
+<a class="film-file" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v13 M6 9l6 6 6-6 M3 16v5h18v-5"/></svg>MP4</a></div></div>
 </div>
 </section>
+<div class="prose intro" id="tldr">
+<p data-copy="live-quote"><em>“Wait. Put the blue pen in my hand instead.”</em></p>
+<p data-copy="live-story">The gripper is already above the pen holder when the speaker changes the destination. The robot keeps its grip, moves to the open palm and releases the pen.</p>
+<p data-copy="live-trials">A new instruction can also refine a movement or give the other arm a job. In one trial, the robot keeps a bottle in the air while moving a pen holder across the table.</p>
+<p class="fieldnote" data-copy="live-note">The overview is edited. Each of the four trials runs continuously at its recorded speed, with Mandarin speech and English subtitles.</p>
+</div>
 <section id="method">
 <div class="prose">
-<h2 data-copy="text-9">Why wait for a whole program?</h2>
-<p data-copy="text-10">A coding agent controls a robot by writing Python. A typical turn might locate a bottle, compute a grasp, and move the gripper. In the original runtime, the model finishes writing the entire cell before the robot can run its first line. Once that cell starts, a new instruction has to wait its turn.</p>
-<p data-copy="text-11">There are two places to save time here. We can start useful work as soon as a statement is complete. And we can stop doing work as soon as it becomes obsolete.</p>
+<h2 data-copy="text-9">How Duplex responds mid-action</h2>
+<p data-copy="text-10">A coding agent controls the robot by writing Python. A single cell can locate a bottle, plan a grasp and move the gripper. In a turn-based runtime, execution waits for the whole cell. Once it starts, a new instruction waits for the cell to finish.</p>
+<p data-copy="text-11"><strong>PyRUA-Duplex</strong> starts work as soon as a statement is ready and interrupts it when the goal changes. We keep the 27B <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0</a> model and robot tools fixed.</p>
 </div>
 <figure aria-label="Illustration of execution and interruption" class="diagram inset" id="pipeline">
 <div class="diagram-title"><strong data-copy="text-12">When the goal changes</strong><button id="animate" type="button"></button></div>
@@ -89,10 +85,23 @@
 <p data-copy="text-17">The bottle may shift between the first image and the grasp. Our <strong>non-privileged target tracking</strong> uses RGB-D and SAM3 to estimate where it moved. In LIBERO, the tracker checks every four control steps and adjusts the ongoing reach for small shifts.</p>
 <p data-copy="observation-scope"><strong>Zero privileged state for target poses.</strong> The policy receives no simulator-provided target position, velocity or displacement vector. See the <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#observations">observation protocol</a> for the inputs used by the host.</p>
 <h3 data-copy="text-18">Know when to stop</h3>
-<p data-copy="text-19">A request for the bowl changes the task itself. Now tracking the bottle more accurately won’t help. Duplex interrupts the current action, cancels outstanding generation, and tells the next turn what actually ran. A line of code that the model wrote but never executed shouldn’t convince it that it’s holding a bottle.</p>
-<p data-copy="text-20">We call this <em>full-duplex execution</em>. The runtime can take in feedback while the robot acts. A new goal can start a fresh model turn using an ordinary streaming API. We can do this without training the model to accept new inputs mid-generation.</p>
+<p data-copy="text-19">When the speaker asks for a handover instead of a drop into the pen holder, the destination changes. Duplex interrupts the current action, cancels outstanding generation and tells the next turn which statements actually ran.</p>
+<p data-copy="text-20">This is <em>full-duplex execution</em>. The robot can receive feedback while it acts. A new goal starts a fresh model turn through a streaming API, without retraining the model.</p>
 </div>
 </section>
+<section id="sim" class="wide">
+<div class="prose">
+<div class="section-index" data-copy="sim-kicker">Simulation · LIBERO</div>
+<h2 data-copy="sim-title">When does the robot change course?</h2>
+<p data-copy="text-5">Both arms start reaching for a wine bottle. At step 10, each receives the same update. <em>“Actually, put the bowl on the stove.”</em></p>
+</div>
+<figure class="wide hero">
+<div aria-label="Paired LIBERO simulation of an instruction change" class="player" data-scenes="redirect" id="lead"></div>
+<figcaption data-copy="text-4">Both runs use the same PyRUA-Coder 1.0 weights and tools. Each marker shows the instruction change at simulation step 10.</figcaption>
+</figure>
+<div class="prose readout">
+<p data-copy="text-6">In this replay, <strong>PyRUA Coder Harness</strong> takes 19 more steps in the old cell. <strong>PyRUA-Duplex+Coder</strong> takes none. Both eventually put the bowl on the stove.</p>
+</div></section>
 <section id="demos">
 <div class="prose">
 <h2 data-copy="text-23">What if nobody says anything?</h2>
@@ -109,7 +118,13 @@
 </div>
 </section>
 
-<div class="results-anchor" id="results"></div><section id="reaction">
+<section id="results" class="wide"><div class="prose"><div class="section-index" data-copy="res-kicker">Evaluation</div><h2 data-copy="res-heading">Simulation results</h2></div><div aria-label="Selected simulation results" class="headline-results wide">
+<a href="#reaction"><span>After a goal change</span><strong>15.6 <em>to</em> 0</strong><small>Extra steps on the old goal · RT-Bench</small></a>
+<a href="#moving"><span>Tracking a moving target</span><strong>2.14×</strong><small>Median episode speedup · RT-Bench</small></a>
+<a href="#transfer"><span>All 10 core tasks faster</span><strong>1.46×</strong><small>Policy speedup · RoboDojo</small></a>
+</div>
+</section>
+<section id="reaction">
 <div class="prose">
 <h2 data-copy="text-28">How quickly can the robot switch goals?</h2>
 <p data-copy="text-29">Across 15 paired redirects, both harnesses solved <strong>14 of 15</strong> tasks. The difference was visible much earlier. After the instruction changed, PyRUA Coder Harness took another 15.6 steps on average in the old cell. PyRUA-Duplex+Coder took <strong>zero</strong>.</p>
@@ -195,7 +210,7 @@
 </div>
 <p data-copy="libero-short">In a separate test across four LIBERO suites, both harnesses solved 19 of 20 tasks. Mean episode time fell from 15.58 to 12.56 seconds.</p>
 </details>
-<p class="study-note" data-copy="text-44">The timing and success rates above come from simulation. The hardware reel shows how a person can steer the robot during a task.</p>
+<p class="study-note" data-copy="text-44">The timing and success rates above come from simulation. The Franka trials demonstrate voice interaction on hardware.</p>
 </section>
 <section class="prose" id="resources">
 <h2 data-copy="text-45">Resources</h2>
