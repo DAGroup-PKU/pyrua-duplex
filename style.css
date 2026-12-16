@@ -602,20 +602,107 @@ html.clean-mode #wb-sel-pop { display: none !important; }
 
 /* Inline editing cues */
 html.wb-editing [data-wb-id] {
-  outline: 1px dashed rgba(27, 54, 93, .28);
+  outline: 1px dashed rgba(27, 54, 93, .22);
   outline-offset: 2px;
   border-radius: 4px;
   cursor: text;
   transition: background .12s, outline-color .12s;
 }
 html.wb-editing [data-wb-id]:hover {
-  outline-color: var(--c-ours);
-  background: rgba(140, 0, 0, .035);
+  outline-color: rgba(27, 54, 93, .55);
+  background: rgba(27, 54, 93, .025);
 }
 html.wb-editing [data-wb-id]:focus {
-  outline: 2px solid var(--c-ours);
-  background: #FFFDF8;
+  outline: 1.5px solid rgba(27, 54, 93, .65);
+  background: #FAFBFD;
 }
+.wb-deleted { display: none !important; }
+
+/* Floating per-block action toolbar (Delete Block / Delete Section / Revert) */
+#wb-block-bar {
+  display: none;
+  position: fixed;
+  z-index: 96;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(20, 25, 35, .92);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 8px 24px rgba(16, 26, 43, .26);
+  backdrop-filter: blur(8px);
+}
+#wb-block-bar.show { display: inline-flex; }
+#wb-block-bar .wb-btag {
+  font: 600 10.5px/1 var(--mono);
+  color: #9FB3C8;
+  padding: 0 6px 0 5px;
+  text-transform: uppercase;
+}
+#wb-block-bar button {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: 600 11.5px/1 var(--sans);
+  cursor: pointer;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  transition: background .12s;
+}
+#wb-block-bar button:hover { background: rgba(255,255,255,.24); }
+#wb-block-bar button.del { background: #9B1C1C; color: #fff; }
+#wb-block-bar button.del:hover { background: #C81E1E; }
+html.clean-mode #wb-block-bar { display: none !important; }
+
+.wb-del-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.wb-del-section h4 {
+  font: 700 12.2px/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-ours);
+  margin-bottom: 8px;
+}
+.wb-del-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px dashed var(--ours-border);
+  border-radius: 8px;
+  background: var(--ours-soft);
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.wb-del-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-del-item button {
+  flex: none;
+  border: 1px solid var(--navy-border);
+  background: var(--paper);
+  color: var(--navy);
+  font: 600 11px/1 var(--sans);
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.wb-del-item button:hover { background: var(--navy); color: #fff; }
+
+#wb-toast .wb-toast-undo {
+  margin-left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  font: 600 11.5px/1 var(--sans);
+  cursor: pointer;
+}
+#wb-toast .wb-toast-undo:hover { background: var(--c-ours); border-color: var(--c-ours); }
 .wb-modified {
   box-shadow: inset 3px 0 0 rgba(15, 110, 110, .65);
 }
