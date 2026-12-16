@@ -29,7 +29,9 @@
       <a href="#benchmarks">Benchmarks</a>
       <a href="#quickstart">Quick Start</a>
       <a href="BLOG.md">Markdown</a>
-      <button class="mode-toggle" id="togglePreview" type="button" title="Toggle draft banner">Hide Banner</button>
+      <button class="wb-nav-btn edit-pill" id="top-edit-btn" type="button" title="Toggle inline editing (Shift+E)">Edit</button>
+      <button class="wb-nav-btn" id="wb-top-btn" type="button" title="Open Paper Workbench (Shift+W)">Workbench <span id="wb-badge-count"></span></button>
+      <button class="mode-toggle" id="togglePreview" type="button" title="Toggle clean reader view">Clean View</button>
     </nav>
   </div>
 </header>
@@ -45,9 +47,20 @@
     <p class="hero-sub">
       A model-agnostic, three-clock streaming &amp; reactive execution harness built atop <strong>PyRUA-Coder 1.0 (Qwen3.8-27B)</strong> and adapted to closed-source frontier reasoning models (<strong>GPT-6.3 Astra</strong>) &mdash; zero weight retraining, zero privileged simulator ground truth.
     </p>
-    <p class="hero-meta">
-      <strong>DAGroup, Peking University</strong> &ensp;&middot;&ensp; Preview Draft (Dec 2026) &ensp;&middot;&ensp; Built on <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder" target="_blank" rel="noopener">PyRUA-Lean</a>
-    </p>
+    <div class="hero-authors">
+      <div class="author-names">
+        <span class="au">Yintianrun Zhang</span>
+        <span class="au"><a href="https://xiwen1.github.io/" target="_blank" rel="noopener">Kewei Zhang</a></span>
+        <span class="au">Wenbo Huang</span>
+        <span class="au">Guodong Lv</span>
+        <span class="au"><a href="https://ruiyangsi.github.io/" target="_blank" rel="noopener">Ruiyang Si</a></span>
+        <span class="au"><a href="https://zhoudaquan.github.io/homepage.io/index.html" target="_blank" rel="noopener">Daquan Zhou</a><sup>&dagger;</sup></span>
+      </div>
+      <div class="author-aff">
+        <span>DAGroup, Peking University</span>
+      </div>
+      <div class="author-note"><sup>&dagger;</sup>Corresponding Author &ensp;&middot;&ensp; Preview Draft (Dec 2026)</div>
+    </div>
     <div class="hero-links">
       <a class="btn crimson" href="#quickstart">Drop-in Quick Start</a>
       <a class="btn dark" href="https://github.com/ytr-zhang/pyrua-duplex" target="_blank" rel="noopener">Code (Private Branch)</a>
@@ -642,9 +655,9 @@ python benchmarks/robodojo_bench.py \
 
 @misc{pyrua_duplex_2026,
   title   = {PyRUA-Duplex: Full-Duplex Real-Time Execution for Open 27B and Frontier Robot-Use Agents},
-  author  = {DAGroup, Peking University},
+  author  = {Zhang, Yintianrun and Zhang, Kewei and Huang, Wenbo and Lv, Guodong and Si, Ruiyang and Zhou, Daquan},
   year    = {2026},
-  note    = {Preview release — full benchmark and real-robot numbers forthcoming}
+  note    = {DAGroup, Peking University}
 }</pre>
     </section>
 
@@ -666,13 +679,6 @@ python benchmarks/robodojo_bench.py \
     });
   });
 
-  // Preview banner toggle
-  const toggleBtn = document.getElementById('togglePreview');
-  toggleBtn.addEventListener('click', () => {
-    const clean = document.documentElement.classList.toggle('clean-mode');
-    toggleBtn.textContent = clean ? 'Show Banner' : 'Hide Banner';
-  });
-
   // Active TOC highlight on scroll
   const tocLinks = Array.from(document.querySelectorAll('.toc a'));
   const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -685,5 +691,6 @@ python benchmarks/robodojo_bench.py \
   }, { rootMargin: '-20% 0px -65% 0px' });
   sections.forEach(s => obs.observe(s));
 </script>
+<script src="workbench.js"></script>
 </body>
 </html>

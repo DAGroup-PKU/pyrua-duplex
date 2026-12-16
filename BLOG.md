@@ -5,6 +5,16 @@
 ### Turning Open 27B & Frontier Robot-Use Coding Agents into Full-Duplex Real-Time Systems — Without Retraining
 
 <p>
+  <strong>Yintianrun Zhang</strong>,
+  <a href="https://xiwen1.github.io/">Kewei Zhang</a>,
+  <strong>Wenbo Huang</strong>,
+  <strong>Guodong Lv</strong>,
+  <a href="https://ruiyangsi.github.io/">Ruiyang Si</a>,
+  <a href="https://zhoudaquan.github.io/homepage.io/index.html">Daquan Zhou</a><sup>&dagger;</sup><br>
+  <sub>DAGroup, Peking University &ensp;&middot;&ensp; <sup>&dagger;</sup>Corresponding Author</sub>
+</p>
+
+<p>
   <a href="https://ytr-zhang.github.io/pyrua-duplex-preview/">Live Preview Page</a> &ensp;·&ensp;
   <a href="https://github.com/ytr-zhang/pyrua-duplex">Code (PyRUA-Duplex)</a> &ensp;·&ensp;
   <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0 Page</a> &ensp;·&ensp;
@@ -252,8 +262,8 @@ python benchmarks/robodojo_bench.py \
 
 @misc{pyrua_duplex_2026,
   title   = {PyRUA-Duplex: Full-Duplex Real-Time Execution for Open 27B and Frontier Robot-Use Agents},
-  author  = {DAGroup, Peking University},
+  author  = {Zhang, Yintianrun and Zhang, Kewei and Huang, Wenbo and Lv, Guodong and Si, Ruiyang and Zhou, Daquan},
   year    = {2026},
-  note    = {Preview release}
+  note    = {DAGroup, Peking University}
 }
 ```
