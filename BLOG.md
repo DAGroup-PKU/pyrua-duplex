@@ -6,7 +6,7 @@ Yintianrun Zhang · Kewei Zhang · Wenbo Huang · Guodong Lv · Ruiyang Si · Ye
 
 DAGroup, Peking University · December 2026
 
-[Read the article](https://dagroup-pku.github.io/pyrua-duplex/read.html) · [Open the editor](https://dagroup-pku.github.io/pyrua-duplex/edit.html)
+[Read the article](https://dagroup-pku.github.io/pyrua-duplex/read.html) · [Code on GitHub](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex) · [Open the editor](https://dagroup-pku.github.io/pyrua-duplex/edit.html)
 
 ## Dual-arm Franka robot
 

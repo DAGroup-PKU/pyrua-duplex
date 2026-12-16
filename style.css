@@ -32,6 +32,7 @@ h1 img{width:1.4em;height:auto;flex:none;margin-top:.08em}
 .standfirst{font-family:var(--serif);font-size:clamp(25px,2.95vw,37px);letter-spacing:-.033em;line-height:1.22;margin-top:7px;text-wrap:balance}
 .authors{display:flex;flex-wrap:wrap;column-gap:1.2em;row-gap:7px;margin-top:24px;color:#454b54;font-size:15px;letter-spacing:-.018em;line-height:1.35}
 .authors a:hover{text-decoration:underline}
+.hero-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:18px;font-size:15px;font-weight:520;letter-spacing:-.015em}.hero-links a{display:inline-flex;align-items:center;gap:7px;color:var(--red);text-decoration:none}.hero-links a:hover{text-decoration:underline;text-underline-offset:4px}.hero-links svg{width:16px;height:16px;flex:none}
 sup{font-size:.7em;color:var(--red);vertical-align:top}
 .prose{max-width:var(--measure);font-size:clamp(18px,1.55vw,20px);letter-spacing:-.018em;line-height:1.66;color:#292e34}
 .prose p+p{margin-top:1.14em}

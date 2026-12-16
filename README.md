@@ -1,6 +1,6 @@
 # PyRUA-Duplex
 
-[Research preview](https://dagroup-pku.github.io/pyrua-duplex/) · [Reader](read.html) · [Editor](edit.html) · [Article text](BLOG.md) · [BibTeX](PyRUA-Duplex.bib)
+[Research preview](https://dagroup-pku.github.io/pyrua-duplex/) · [Code (GitHub)](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex) · [Reader](read.html) · [Editor](edit.html) · [Article text](BLOG.md) · [BibTeX](PyRUA-Duplex.bib)
 
 ## Real-time voice control on a dual-arm Franka robot
 
