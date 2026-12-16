@@ -1,192 +1,238 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>PyRUA-Duplex · DAGroup, Peking University</title>
-<meta name="description" content="How a robot can respond to a new instruction while its coding agent is still working. Paired simulation replays and results from PyRUA-Duplex.">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="assets/duplex.svg">
-<link rel="preload" href="assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="data/results.js"></script>
-<script type="application/json" id="article-state">{}</script>
-<script defer src="publication.js"></script>
-<script defer src="site.js"></script>
+<meta content="How a robot can respond to a new instruction while its coding agent is still working. Paired simulation replays and results from PyRUA-Duplex." name="description"/>
+<meta content="#ffffff" name="theme-color"/>
+<link href="assets/duplex.svg" rel="icon"/>
+<link as="font" crossorigin="" href="assets/Inter.woff2" rel="preload" type="font/woff2"/>
+<link href="style.css" rel="stylesheet"/><link href="bench.css" rel="stylesheet"/>
+<script defer="" src="data/results.js"></script>
+<script id="article-state" type="application/json">{"edition":"duplex-results-20261216-r1","films":[{"id":"voice-reel-20261216","asset":"real-voice","size":59694583,"label":"Multi-turn voice control","caption":"Four demonstrations with spoken instructions in Mandarin. The reel is edited. On-screen markers indicate accelerated playback. The quantitative comparisons below use simulation."}]}</script>
+<script defer="" src="publication.js"></script>
+<script defer="" src="site.js"></script><script defer="" src="bench.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#story">Skip to article</a>
 <header class="site-head">
- <div class="nav-inner">
-  <a class="wordmark" href="#top"><span>DAGroup</span><span>Peking University</span></a>
-  <nav aria-label="Article"><a href="#method">Method</a><a href="#demos">Demos</a><a href="#results">Results</a><a href="#resources">Resources</a><a href="#citation">Citation</a></nav>
- </div>
- <div class="read-progress"></div>
+<div class="nav-inner">
+<a class="wordmark" href="#top"><span>DAGroup</span><span>Peking University</span></a>
+<nav aria-label="Article"><a class="nav-real" href="#real">Real robot</a><a href="#method">Method</a><a href="#demos">Demos</a><a href="#results">Results</a><a href="#resources">Resources</a><a href="#citation">Citation</a></nav>
+</div>
+<div class="read-progress"></div>
 </header>
 <main id="story">
 <article>
- <header class="opening wide">
-  <div class="meta"><span>Research preview</span><span>December 2026</span></div>
-  <h1><span id="blog-title">PyRUA-Duplex</span> <img src="assets/duplex.svg" width="102" height="56" alt=""></h1>
-  <p class="standfirst">Letting robots think, act, and change their minds in real time</p>
-  <p class="authors"><span>Yintianrun Zhang</span> <a href="https://xiwen1.github.io/">Kewei Zhang</a> <span>Wenbo Huang</span> <span>Guodong Lv</span> <a href="https://ruiyangsi.github.io/">Ruiyang Si</a> <span>Shukai Gong</span> <span>Ye Huang</span> <a href="https://vme0522.github.io/">Feixiang Ruan</a> <span>Jiayu Huang</span> <span>Hao Chen</span> <a href="https://zhoudaquan.github.io/homepage.io/index.html">Daquan Zhou<sup>†</sup></a></p>
- </header>
- <figure class="wide hero">
-  <div class="player" id="lead" data-scenes="redirect" aria-label="Paired LIBERO simulation of an instruction change"></div>
-  <figcaption>Both runs use the same PyRUA-Coder 1.0 weights and robot tools. The markers show when each harness receives the new instruction at its tenth LIBERO simulation step.</figcaption>
- </figure>
- <div class="prose intro" id="tldr">
-  <p>Imagine asking a robot to put a wine bottle on top of a drawer. The arm starts reaching. A moment later you change your mind. <em>“Actually, put the bowl on the stove.”</em></p>
-  <p>With <strong>PyRUA Coder Harness</strong>, the gripper keeps reaching for the bottle. The robot takes <strong>19 more steps</strong> on the old task before the current block of code finishes. With <strong>PyRUA-Duplex+Coder</strong>, it takes <strong>none</strong>.</p>
-  <p>Both robots eventually put the bowl on the stove. If we had only checked the final state, we would have missed the difference.</p>
-  <p>We built <strong>PyRUA-Duplex</strong> to give a robot a chance to reconsider a program while it’s running. We changed how the robot executes code and handles feedback, keeping the 27B <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0</a> model and robot tools fixed.</p>
- </div>
- <section id="real" class="wide" hidden aria-label="Real robot demonstrations">
-  <div class="robot-heading"><h2>On the real robot</h2><button class="manage-films" type="button" hidden>Manage videos</button></div>
-  <div class="film-reserve" hidden>
-   <div><strong>Real robot footage</strong><p>Add one highlight reel or up to three individual clips.</p></div>
-   <button type="button">Add videos</button>
-  </div>
-  <div class="film-deck" hidden>
-   <div class="switch" role="group" aria-label="Select a real robot video"></div>
-   <video controls playsinline preload="metadata"></video>
-   <p class="film-caption"></p>
-  </div>
- </section>
- <section id="method">
-  <div class="prose">
-   <h2>Why wait for a whole program?</h2>
-   <p>A coding agent controls a robot by writing Python. A typical turn might locate a bottle, compute a grasp, and move the gripper. In the original runtime, the model finishes writing the entire cell before the robot can run its first line. Once that cell starts, a new instruction has to wait its turn.</p>
-   <p>There are two places to save time here. We can start useful work as soon as a statement is complete. And we can stop doing work as soon as it becomes obsolete.</p>
-  </div>
-  <figure id="pipeline" class="diagram inset" aria-label="Illustration of execution and interruption">
-   <div class="diagram-title"><strong>When the goal changes</strong><button id="animate" type="button"></button></div>
-   <div class="lanes" aria-hidden="true">
-    <div class="event-head"><span>New instruction</span></div>
-    <div class="track"><b>PyRUA Coder Harness</b><div class="bar">
-     <span class="writing" style="width:31%">Write cell</span><span class="look" style="width:16%">Locate</span><span class="reach" style="width:13%">Reach</span><span class="outdated" style="width:23%">Old goal</span><span class="fresh" style="width:17%">Replan</span>
-    </div></div>
-    <div class="track"><b>PyRUA-Duplex+Coder</b><div class="bar overlap">
-     <span class="writing">Write cell</span><span class="look">Locate</span><span class="reach">Reach</span><span class="fresh">Replan</span><span class="next">New goal</span>
-    </div></div>
-    <div class="gate"></div><div class="veil"></div><div class="cursor"></div>
-   </div>
-   <input class="seek" id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Scrub the execution diagram">
-   <div class="explain">PyRUA Coder Harness completes the old cell. PyRUA-Duplex+Coder interrupts it and starts on the new goal.</div>
-   <figcaption>This diagram illustrates the sequence of events. Drag the playhead to see which operations overlap. The timing is schematic.</figcaption>
-   <div class="diagram-files"><a href="https://ytr-zhang.github.io/pyrua-duplex-preview/assets/pipeline_duplex.svg">Vector diagram (SVG)</a><a href="https://ytr-zhang.github.io/pyrua-duplex-preview/assets/pipeline_duplex.png">High-resolution PNG (4000 × 1680)</a></div>
-  </figure>
-  <div class="prose">
-   <h3>Act while thinking</h3>
-   <p>Suppose the model starts writing <code>robo.locate("wine bottle")</code>. As soon as the object name is clear, we can start looking for it in the current image. When the parser has a complete Python statement, the runtime can execute it while the model writes the next one. If the model takes longer to finish the cell, the robot can spend some of that time moving.</p>
-   <h3>See while moving</h3>
-   <p>The bottle may shift between the first image and the grasp. During an approach, a visual tracker checks color and depth every four control steps. With a <strong>20 Hz</strong> simulated control loop, that gives us a <strong>5 Hz</strong> visual update. For small shifts, it updates the target of the ongoing motion. The instruction is still right. Only the coordinates have changed.</p>
-   <h3>Know when to stop</h3>
-   <p>A request for the bowl changes the task itself. Now tracking the bottle more accurately won’t help. Duplex interrupts the current action, cancels outstanding generation, and tells the next turn what actually ran. A line of code that the model wrote but never executed shouldn’t convince it that it’s holding a bottle.</p>
-   <p>We call this <em>full-duplex execution</em>. The runtime can take in feedback while the robot acts. A new goal can start a fresh model turn using an ordinary streaming API. We can do this without training the model to accept new inputs mid-generation.</p>
-   </div>
- </section>
- <section id="demos">
-  <div class="prose">
-   <h2>What if nobody says anything?</h2>
-   <p>In the moving-bowl replay, the bowl slides about 5.7 cm while the gripper approaches. Neither robot gets a message about it. Look at where the fingers close on the first attempt.</p>
-  </div>
-  <figure class="wide">
-   <div class="player" id="cases" data-scenes="moving slip pause static" aria-label="LIBERO simulation comparisons"></div>
-   <figcaption class="scene-caption"></figcaption>
-  </figure>
-  <div class="prose">
-   <h3>Sometimes the robot caused the change</h3>
-   <p>One of our first trackers would interrupt a successful grasp. It saw the bowl leave the table and concluded that the target had disappeared. In a sense it was right. The robot had just picked it up.</p>
-   <p>We now retire the bowl’s tabletop location after a confirmed grasp, while continuing to track the destination. The same distinction matters for a slip. An empty gripper closing to push a drawer can look just like fingers closing around an object that fell out. We check whether the gripper was holding something first.</p>
-  </div>
- </section>
- <section id="results">
-  <div class="prose">
-   <h2>How much does interruption help?</h2>
-   <p>In 15 paired goal changes, both runtimes solved <strong>14 of 15</strong> tasks. PyRUA Coder Harness continued the old cell for an average of <strong>15.6 simulation steps</strong> after the update. PyRUA-Duplex+Coder took <strong>zero</strong> additional steps in that cell.</p>
-   <p>Stopping old work and starting new work are different events. The first tool call in a later cell still took <strong>0.86 seconds</strong> on average with PyRUA-Duplex+Coder, compared with <strong>1.38 seconds</strong> with PyRUA Coder Harness. That call can be a perception query. The arm may move later.</p>
-  </div>
-  <figure class="inset result-figure">
-   <div class="chart-top"><strong>RT-Bench</strong><div class="switch" id="measures" role="group" aria-label="Metric"></div></div>
-   <div id="comparison"></div>
-   <figcaption id="chart-note"></figcaption>
-  </figure>
-  <div class="prose">
-   <p>The moving-target runs tell a different story. Both methods solved 12 of 15. Median episode time fell from <strong>19.39 to 9.04 seconds</strong>. After a slip, PyRUA-Duplex+Coder roughly halved the steps spent finishing the old motion, yet solved one fewer task. Catching a mistake earlier doesn’t guarantee a successful retry.</p>
-   <details>
-    <summary>What counts as a step, a response, or a success?</summary>
-    <p>RT-Bench runs in LIBERO. Each runtime sees the same ten static tasks and five tasks per intervention, each with three matching seeds. Each runtime ran 90 episodes. Task success uses the simulator’s final task check. We count control calls made during a simulated pause separately.</p>
-    <p>For a redirect we count completed simulation steps in the original cell after the instruction changes. Reaction time ends at the first measured tool call in a later cell, including perception calls. The mean uses episodes with that timing recorded. The 0.2 ms label in the redirect trace refers to software cancellation. None of these measurements establishes a physical stopping time.</p>
-    <p>The benchmark injects text updates and pause signals. For a slide or a drop it changes the simulated object without telling the policy. In the 1.5-second pause test, mean action calls during the active signal were 12.27 for PyRUA Coder Harness and 0 for PyRUA-Duplex+Coder. The simulator supplies the signal directly, so this test says nothing about hand detection.</p>
-   </details>
-  </div>
- </section>
- <section id="transfer">
-  <div class="prose">
-   <h2>Does it help on longer tasks?</h2>
-   <p>We also compared the two runtimes on ten RoboDojo tasks in Isaac Sim. Across three layouts per task, PyRUA-Duplex+Coder took less policy time on <strong>28 of 30</strong> pairs. It finished successfully on 25 layouts, compared with 23 for PyRUA Coder Harness.</p>
-  </div>
-  <figure class="wide">
-   <div class="player" id="dojo" data-scenes="stack conveyor cover" aria-label="Paired RoboDojo simulations"></div>
-   <figcaption class="scene-caption"></figcaption>
-  </figure>
-  <div class="prose">
-   <p>Could a failed episode look fast because it ended early? We looked separately at the 14 pairs where both runs succeeded after warm-up. Mean policy time fell from <strong>89.21 to 62.00 seconds</strong>. These runs include changes to camera rendering and how we batch motion commands. The comparison measures the whole runtime.</p>
-   <details>
-    <summary>See all ten RoboDojo tasks</summary>
-    <p>Each entry covers three matching layouts. Warm time averages the last two, excluding the first layout’s one-time compilation. Success uses the benchmark’s finish check on all three.</p>
-    <div id="dojo-table"></div>
-   </details>
-   <h3>Where the gains get smaller</h3>
-   <p>In a separate 20-task LIBERO evaluation, each runtime solved 19 tasks. Mean episode time fell from 15.58 to 12.56 seconds. A LIBERO-MAX pilot was more mixed. On dynamic trials both solved 22 of 40, with mean times of 37.82 and 36.35 seconds. On their unperturbed counterparts, PyRUA Coder Harness solved 25 and PyRUA-Duplex+Coder solved 22.</p>
-   <p>All of these comparisons are in simulation. Our next question is how reliably a physical arm can switch goals when sensing, communication, and braking each take time.</p>
-  </div>
- </section>
- <section id="resources" class="prose">
-  <h2>Resources</h2>
-  <div class="data-links"><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex">PyRUA-Duplex on GitHub</a><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex/docs">Benchmark documentation</a></div>
-  <p>These experiments use <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0</a>. The <a href="https://arxiv.org/abs/2612.17172">base model paper</a> describes how the agent learns to control robots through code.</p>
-  <details>
-   <summary>Run a LIBERO episode</summary>
-   <p>For a checkout with Duplex support, configure LIBERO and SAM 3, then start an OpenAI-compatible PyRUA-Coder server. This example assumes both services are local. The command runs PyRUA-Duplex+Coder. To run PyRUA Coder Harness with the same model, remove <code>--duplex</code> and choose a different output directory.</p>
-   <div class="snippet"><button type="button" class="copy">Copy</button><pre>pyrualean play --robot libero_xpl \
+<header class="opening wide">
+<div class="meta"><span data-copy="text-0">Research preview</span><span data-copy="text-1">December 2026</span></div>
+<h1><span data-copy="text-2" id="blog-title">PyRUA-Duplex</span> <img alt="" height="56" src="assets/duplex.svg" width="102"/></h1>
+<p class="standfirst" data-copy="text-3">Letting robots think, act, and change their minds in real time</p>
+<p class="authors"><span>Yintianrun Zhang</span><a href="https://xiwen1.github.io/">Kewei Zhang</a><span>Wenbo Huang</span><span>Guodong Lv</span><a href="https://ruiyangsi.github.io/">Ruiyang Si</a><span>Ye Huang</span><span>Shukai Gong</span><a href="https://vme0522.github.io/">Feixiang Ruan</a><span>Jiayu Huang</span><span>Hao Chen</span><span>Yichen Liu</span><a href="https://zhoudaquan.github.io/homepage.io/index.html">Daquan Zhou<sup>†</sup></a></p>
+</header>
+<figure class="wide hero">
+<div aria-label="Paired LIBERO simulation of an instruction change" class="player" data-scenes="redirect" id="lead"></div>
+<figcaption data-copy="text-4">Both runs use the same PyRUA-Coder 1.0 weights and robot tools. The markers show when each harness receives the new instruction at its tenth LIBERO simulation step.</figcaption>
+</figure>
+<div aria-label="Selected simulation results" class="headline-results wide">
+<a href="#reaction"><span>After a goal change</span><strong>15.6 <em>to</em> 0</strong><small>Extra steps on the old goal · RT-Bench</small></a>
+<a href="#max"><span>When the destination moves</span><strong>+26.7 <em>pp</em></strong><small>Success rate · LIBERO-MAX v3.3</small></a>
+<a href="#transfer"><span>All 10 core tasks faster</span><strong>1.46×</strong><small>Policy speedup · RoboDojo v4</small></a>
+</div>
+<div class="prose intro" id="tldr">
+<p data-copy="text-5">Imagine asking a robot to put a wine bottle on top of a drawer. The arm starts reaching. A moment later you change your mind. <em>“Actually, put the bowl on the stove.”</em></p>
+<p data-copy="text-6">With <strong>PyRUA Coder Harness</strong>, the gripper keeps reaching for the bottle. The robot takes <strong>19 more steps</strong> on the old task before the current block of code finishes. With <strong>PyRUA-Duplex+Coder</strong>, it takes <strong>none</strong>.</p>
+<p data-copy="text-7">Both robots eventually put the bowl on the stove. If we had only checked the final state, we would have missed the difference.</p>
+<p data-copy="text-8">We built <strong>PyRUA-Duplex</strong> to give a robot a chance to reconsider a program while it’s running. We changed how the robot executes code and handles feedback, keeping the 27B <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0</a> model and robot tools fixed.</p>
+</div>
+<section aria-label="Real robot demonstrations" class="wide" hidden="" id="real">
+<div class="robot-heading"><h2>On the real robot</h2><button class="manage-films" hidden="" type="button">Manage videos</button></div>
+<div class="film-reserve" hidden="">
+<div><strong>Real robot footage</strong><p>Add one highlight reel or up to three individual clips.</p></div>
+<button type="button">Add videos</button>
+</div>
+<div class="film-deck" hidden="">
+<div aria-label="Select a real robot video" class="switch" role="group"></div>
+<video controls="" playsinline="" preload="metadata"></video>
+<div aria-label="Jump to a demonstration" class="chapters" hidden="" role="group"></div><p class="film-caption"></p>
+</div>
+</section>
+<section id="method">
+<div class="prose">
+<h2 data-copy="text-9">Why wait for a whole program?</h2>
+<p data-copy="text-10">A coding agent controls a robot by writing Python. A typical turn might locate a bottle, compute a grasp, and move the gripper. In the original runtime, the model finishes writing the entire cell before the robot can run its first line. Once that cell starts, a new instruction has to wait its turn.</p>
+<p data-copy="text-11">There are two places to save time here. We can start useful work as soon as a statement is complete. And we can stop doing work as soon as it becomes obsolete.</p>
+</div>
+<figure aria-label="Illustration of execution and interruption" class="diagram inset" id="pipeline">
+<div class="diagram-title"><strong data-copy="text-12">When the goal changes</strong><button id="animate" type="button"></button></div>
+<div aria-hidden="true" class="lanes">
+<div class="event-head"><span>New instruction</span></div>
+<div class="track"><b>PyRUA Coder Harness</b><div class="bar">
+<span class="writing" style="width:31%">Write cell</span><span class="look" style="width:16%">Locate</span><span class="reach" style="width:13%">Reach</span><span class="outdated" style="width:23%">Old goal</span><span class="fresh" style="width:17%">Replan</span>
+</div></div>
+<div class="track"><b>PyRUA-Duplex+Coder</b><div class="bar overlap">
+<span class="writing">Write cell</span><span class="look">Locate</span><span class="reach">Reach</span><span class="fresh">Replan</span><span class="next">New goal</span>
+</div></div>
+<div class="gate"></div><div class="veil"></div><div class="cursor"></div>
+</div>
+<input aria-label="Scrub the execution diagram" class="seek" id="scrub" max="1000" min="0" type="range" value="1000"/>
+<div class="explain">PyRUA Coder Harness completes the old cell. PyRUA-Duplex+Coder interrupts it and starts on the new goal.</div>
+<figcaption data-copy="text-13">This diagram illustrates the sequence of events. Drag the playhead to see which operations overlap. The timing is schematic.</figcaption>
+<div class="diagram-files"><a href="https://ytr-zhang.github.io/pyrua-duplex-preview/assets/pipeline_duplex.svg">Vector diagram (SVG)</a><a href="https://ytr-zhang.github.io/pyrua-duplex-preview/assets/pipeline_duplex.png">High-resolution PNG (4000 × 1680)</a></div>
+</figure>
+<div class="prose">
+<h3 data-copy="text-14">Act while thinking</h3>
+<p data-copy="text-15">Suppose the model starts writing <code>robo.locate("wine bottle")</code>. As soon as the object name is clear, we can start looking for it in the current image. When the parser has a complete Python statement, the runtime can execute it while the model writes the next one. If the model takes longer to finish the cell, the robot can spend some of that time moving.</p>
+<h3 data-copy="text-16">See while moving</h3>
+<p data-copy="text-17">The bottle may shift between the first image and the grasp. During an approach, a visual tracker checks color and depth every four control steps. With a <strong>20 Hz</strong> simulated control loop, that gives us a <strong>5 Hz</strong> visual update. For small shifts, it updates the target of the ongoing motion. The instruction is still right. Only the coordinates have changed.</p>
+<h3 data-copy="text-18">Know when to stop</h3>
+<p data-copy="text-19">A request for the bowl changes the task itself. Now tracking the bottle more accurately won’t help. Duplex interrupts the current action, cancels outstanding generation, and tells the next turn what actually ran. A line of code that the model wrote but never executed shouldn’t convince it that it’s holding a bottle.</p>
+<p data-copy="text-20">We call this <em>full-duplex execution</em>. The runtime can take in feedback while the robot acts. A new goal can start a fresh model turn using an ordinary streaming API. We can do this without training the model to accept new inputs mid-generation.</p>
+</div>
+</section>
+<section id="demos">
+<div class="prose">
+<h2 data-copy="text-23">What if nobody says anything?</h2>
+<p data-copy="text-24">In the moving-bowl replay, the bowl slides about 5.7 cm while the gripper approaches. Neither robot gets a message about it. Look at where the fingers close on the first attempt.</p>
+</div>
+<figure class="wide">
+<div aria-label="LIBERO simulation comparisons" class="player" data-scenes="moving slip pause static" id="cases"></div>
+<figcaption class="scene-caption"></figcaption>
+</figure>
+<div class="prose">
+<h3 data-copy="text-25">Sometimes the robot caused the change</h3>
+<p data-copy="text-26">One of our first trackers would interrupt a successful grasp. It saw the bowl leave the table and concluded that the target had disappeared. In a sense it was right. The robot had just picked it up.</p>
+<p data-copy="text-27">We now retire the bowl’s tabletop location after a confirmed grasp, while continuing to track the destination. The same distinction matters for a slip. An empty gripper closing to push a drawer can look just like fingers closing around an object that fell out. We check whether the gripper was holding something first.</p>
+</div>
+</section>
+
+<div class="results-anchor" id="results"></div><section id="max">
+<div class="prose">
+<h2 data-copy="max-title">What if the destination moves?</h2>
+<p data-copy="max-lede">Suppose the robot has picked up the bowl when someone moves the plate. The grasp is still good. What needs to change is where the robot lets go.</p>
+<p data-copy="max-win">On this type of intervention, PyRUA-Duplex+Coder completed <strong>13 of 30</strong> tasks in the latest LIBERO-MAX run. PyRUA Coder Harness completed <strong>5 of 30</strong>. Across four configurations, Duplex consistently solved <strong>8 to 10 more</strong> of these cases.</p>
+</div>
+<figure class="inset bench" id="max-chart">
+<div class="bench-top"><strong>LIBERO-MAX Lite-PRO</strong><div aria-label="LIBERO-MAX version" class="switch" id="max-variant" role="group"></div></div>
+<div aria-label="LIBERO-MAX metric" class="bench-controls" id="max-metric" role="group"></div>
+<div class="bench-body" id="max-body"></div>
+<figcaption data-copy="max-caption">Each row covers 30 matched cases. The success gap is the difference in percentage points (pp). Each version has its own baseline run. Times include unsuccessful attempts.</figcaption>
+</figure>
+<div class="prose">
+<p data-copy="max-outcome">The gains depend on what changed. With v3.3, Duplex solved three more camera shifts, but three fewer target relocations. Across all 240 dynamic trials it finished <strong>4.33 seconds sooner</strong> on average and solved one more task. The v3 configuration showed the largest number of dynamic solves, <strong>172 of 240</strong> against 158.</p>
+<details>
+<summary data-copy="max-all">Compare all four runs, including unperturbed trials</summary>
+<p data-copy="max-protocol">Each run pairs two harnesses on 240 layouts with and without a scheduled intervention. That gives 960 episodes per run. Scores include every scheduled case, even when the intervention did not fire. We use the benchmark evaluator at episode end.</p>
+<div id="max-all-table"></div>
+<p data-copy="max-protocol-end">The four runs reuse the evaluation design. We compare each configuration with its paired baseline and keep their results separate.</p>
+</details>
+</div>
+</section><section id="reaction">
+<div class="prose">
+<h2 data-copy="text-28">How much does interruption help?</h2>
+<p data-copy="text-29">When a new instruction arrives, how far does the arm continue down the old path? In 15 paired trials, PyRUA Coder Harness ran the old cell for an average of <strong>15.6 more simulation steps</strong>. With PyRUA-Duplex+Coder, the old cell took <strong>no further steps</strong>.</p>
+<p data-copy="text-30">The next tool call came <strong>0.52 seconds earlier</strong> on average. That call can be a perception query, so the arm may start moving later.</p>
+</div>
+
+<figure class="inset bench" id="reaction-chart">
+<div class="bench-top"><strong>Responding to a new instruction</strong><span>RT-Bench · 15 pairs</span></div>
+<div class="bench-body" id="reaction-body"></div>
+<figcaption data-copy="reaction-caption">The first row counts steps in the old cell. The second measures time to the first tool call in a later cell. Both runtimes solved 14 of 15 tasks.</figcaption>
+</figure><figure class="inset result-figure">
+<div class="chart-top"><strong data-copy="text-31">RT-Bench</strong><div aria-label="Metric" class="switch" id="measures" role="group"></div></div>
+<div id="comparison"></div>
+<figcaption id="chart-note"></figcaption>
+</figure>
+<div class="prose">
+<p data-copy="text-32">The moving-target runs tell a different story. Both methods solved 12 of 15. Median episode time fell from <strong>19.39 to 9.04 seconds</strong>. After a slip, PyRUA-Duplex+Coder roughly halved the steps spent finishing the old motion, yet solved one fewer task. Catching a mistake earlier doesn’t guarantee a successful retry.</p>
+<details>
+<summary data-copy="text-33">What counts as a step, a response, or a success?</summary>
+<p data-copy="text-34">RT-Bench runs in LIBERO. Each runtime sees the same ten static tasks and five tasks per intervention, each with three matching seeds. Each runtime ran 90 episodes. Task success uses the simulator’s final task check. We count control calls made during a simulated pause separately.</p>
+<p data-copy="text-35">For a redirect we count completed simulation steps in the original cell after the instruction changes. Reaction time ends at the first measured tool call in a later cell, including perception calls. The mean uses episodes with that timing recorded. The 0.2 ms label in the redirect trace refers to software cancellation. None of these measurements establishes a physical stopping time.</p>
+<p data-copy="text-36">The benchmark injects text updates and pause signals. For a slide or a drop it changes the simulated object without telling the policy. In the 1.5-second pause test, mean action calls during the active signal were 12.27 for PyRUA Coder Harness and 0 for PyRUA-Duplex+Coder. The simulator supplies the signal directly, so this test says nothing about hand detection.</p>
+</details>
+</div>
+</section>
+<section id="transfer">
+<div class="prose">
+<h2 data-copy="text-37">Where does Duplex save the most time?</h2>
+<p data-copy="text-38">The clearest example is stacking blocks. Both harnesses finished all ten layouts, but PyRUA-Duplex+Coder cut mean policy time from <strong>78.7 to 45.8 seconds</strong>. The task took about 33 fewer seconds of policy time with the same success rate.</p>
+</div>
+<figure class="wide">
+<div aria-label="Paired RoboDojo simulations" class="player" data-scenes="stack conveyor cover" id="dojo"></div>
+<figcaption class="scene-caption"></figcaption>
+</figure>
+
+<figure class="inset bench" id="dojo-chart">
+<div class="bench-top"><strong>RoboDojo · v4</strong><div aria-label="RoboDojo task set" class="switch" id="dojo-scope" role="group"></div></div>
+<div aria-label="RoboDojo metric" class="bench-controls" id="dojo-metric" role="group"></div>
+<div class="bench-body" id="dojo-body"></div>
+<figcaption data-copy="dojo-caption">Ten layouts per task in Isaac Sim 5.1. A task can meet the goal within budget but miss it at the finish check. Policy time excludes simulator overhead. The 10 core tasks are part of the larger set.</figcaption>
+</figure><div class="prose">
+<p data-copy="text-39">Across the ten core RoboDojo tasks, Duplex reduced mean policy time on <strong>all ten</strong>. The average fell from 121.9 to 83.6 seconds. Including simulator overhead, the average fell from 160.3 to 118.0 seconds. The number of tasks solved within budget rose from 79 to 81 out of 100.</p>
+<p data-copy="dojo-full">The broader evaluation currently covers <strong>25 of 54 tasks</strong> with all ten layouts paired. Mean policy time fell on <strong>24 of 25</strong> tasks. On this larger set, finish success was slightly lower with Duplex (117 vs. 120 of 250). Only completed task pairs enter these numbers.</p>
+<details>
+<summary data-copy="text-40">Earlier three-layout comparison and warm-up protocol</summary>
+<p data-copy="text-41">The videos above come from an earlier three-layout evaluation. Its first layout included one-time compilation. Among 14 warm pairs where both runs succeeded, average policy time fell from 89.21 to 62.00 seconds. The table below reports finish counts across all three layouts and mean policy time on the last two.</p>
+<div id="dojo-table"></div>
+</details>
+<h3 data-copy="text-42" id="long">Do faster starts carry through to the end?</h3>
+<p data-copy="text-43">On LIBERO-Long v3.3 the first tool call came <strong>0.68 seconds earlier</strong> and episodes finished <strong>5.75 seconds sooner</strong> on average. Duplex solved 75 of 100 trials, four fewer than the baseline. On a separate 20-task LIBERO evaluation, both solved 19 tasks and mean time fell from 15.58 to 12.56 seconds.</p>
+<div class="bench compact-bench" id="long-chart">
+<div class="bench-top"><strong>LIBERO-Long</strong><div aria-label="LIBERO-Long version" class="switch" id="long-variant" role="group"></div></div>
+<div class="bench-body" id="long-body"></div>
+<div class="bench-foot">10 tasks × 10 seeds per harness. The first tool may be a perception call. Episode time includes all 100 trials.</div>
+</div>
+<p data-copy="text-44">These simulations measure the complete runtime, including perception, scheduling and rendering changes. The hardware reel illustrates interaction. A controlled measurement of physical response time would also need to account for sensing, communication and braking.</p>
+</div>
+</section>
+<section class="prose" id="resources">
+<h2 data-copy="text-45">Resources</h2>
+<div class="data-links"><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex">PyRUA-Duplex on GitHub</a><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex/docs">Benchmark documentation</a></div>
+<p data-copy="text-46">These experiments use <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/">PyRUA-Coder 1.0</a>. The <a href="https://arxiv.org/abs/2612.17172">base model paper</a> describes how the agent learns to control robots through code.</p>
+<details>
+<summary data-copy="text-47">Run a LIBERO episode</summary>
+<p data-copy="text-48">For a checkout with Duplex support, configure LIBERO and SAM 3, then start an OpenAI-compatible PyRUA-Coder server. This example assumes both services are local. The command runs PyRUA-Duplex+Coder. To run PyRUA Coder Harness with the same model, remove <code>--duplex</code> and choose a different output directory.</p>
+<div class="snippet"><button class="copy" type="button">Copy</button><pre data-copy="text-49">pyrualean play --robot libero_xpl \
   --suite libero_goal --task 0 --seed 40 \
   --model PyRUA-Coder-1.0 \
   --base-url http://127.0.0.1:30000/v1 \
   --sam3-endpoint 127.0.0.1:8455 \
   --out runs/duplex-example --duplex</pre></div>
-  </details>
-  <details open>
-   <summary>Download the benchmark summaries</summary>
-   <p>We report the per-scenario counts in the simulation summaries at revision <code>54b1c68</code>. The RT-Bench file has 30 static pairs and 15 pairs per intervention. The replays show individual examples.</p>
-   <div class="data-links"><a href="data/rt.json" download="rt-bench.json">RT-Bench</a><a href="data/libero.json" download="libero-four-suites.json">LIBERO</a><a href="data/max.json" download="libero-max-pilot.json">LIBERO-MAX pilot</a><a href="data/dojo.json" download="robodojo-10.json">RoboDojo</a></div>
-  </details>
- </section>
- <section id="citation" class="prose">
-  <h2>Citation</h2>
-  <p>If you use the Duplex runtime or its evaluation, please cite this research preview. For the underlying model, please also cite PyRUA-Coder 1.0.</p>
-  <div class="bib-box"><div class="bib-actions"><span>BibTeX</span><button type="button" data-cite-copy="duplex">Copy BibTeX</button><button type="button" data-bib="duplex">Download .bib</button></div><pre id="bib-duplex">@misc{zhang2026pyruaduplex,
+</details>
+<details open="">
+<summary data-copy="text-50">Download the benchmark summaries</summary>
+<p data-copy="text-51">The plots use the <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/ef960ce685003f88fc3c767504f19390a4f6b075/docs/benchmarks">archived simulation summaries</a> at revision <code>ef960ce</code>. Every comparison pairs the same PyRUA-Coder 1.0 weights and task layouts. Each video is a selected example.</p>
+<div class="data-links"><a download="max_v33.json" href="data/max_v33.json">MAX v3.3</a><a download="max_v32.json" href="data/max_v32.json">MAX v3.2</a><a download="max_v3.json" href="data/max_v3.json">MAX v3</a><a download="max_v21.json" href="data/max_v21.json">MAX v2.1</a><a download="dojo_v4.json" href="data/dojo_v4.json">RoboDojo v4 · 25 of 54</a><a download="long.json" href="data/long.json">LIBERO-Long</a><a download="rt.json" href="data/rt.json">RT-Bench</a><a download="libero.json" href="data/libero.json">LIBERO</a><a download="dojo.json" href="data/dojo.json">RoboDojo · earlier run</a></div>
+</details>
+</section>
+<section class="prose" id="citation">
+<h2 data-copy="text-52">Citation</h2>
+<p data-copy="text-53">If you use the Duplex runtime or its evaluation, please cite this research preview. For the underlying model, please also cite PyRUA-Coder 1.0.</p>
+<div class="bib-box"><div class="bib-actions"><span>BibTeX</span><button data-cite-copy="duplex" type="button">Copy BibTeX</button><button data-bib="duplex" type="button">Download .bib</button></div><pre id="bib-duplex">@misc{zhang2026pyruaduplex,
   title  = {{PyRUA-Duplex}},
   author = {Zhang, Yintianrun and
             Zhang, Kewei and
             Huang, Wenbo and
             Lv, Guodong and
             Si, Ruiyang and
-            Gong, Shukai and
             Huang, Ye and
+            Gong, Shukai and
             Ruan, Feixiang and
             Huang, Jiayu and
             Chen, Hao and
+            Liu, Yichen and
             Zhou, Daquan},
   year   = {2026},
   note   = {Research preview, DAGroup, Peking University},
   url    = {https://ytr-zhang.github.io/pyrua-duplex-preview/}
 }</pre></div>
-  <details>
-   <summary>PyRUA-Coder 1.0 · Base model</summary>
-   <p>Ruiyang Si et al. <a href="https://arxiv.org/abs/2612.17172">PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent</a> (2026).</p>
-   <div class="bib-box"><div class="bib-actions"><span>BibTeX</span><button type="button" data-cite-copy="coder">Copy BibTeX</button><button type="button" data-bib="coder">Download .bib</button></div><pre id="bib-coder">@article{pyruacoder2026,
+<details>
+<summary data-copy="text-54">PyRUA-Coder 1.0 · Base model</summary>
+<p data-copy="text-55">Ruiyang Si et al. <a href="https://arxiv.org/abs/2612.17172">PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent</a> (2026).</p>
+<div class="bib-box"><div class="bib-actions"><span>BibTeX</span><button data-cite-copy="coder" type="button">Copy BibTeX</button><button data-bib="coder" type="button">Download .bib</button></div><pre id="bib-coder">@article{pyruacoder2026,
   title   = {{PyRUA-Coder} 1.0: Towards a Real-Time Open-World Robot-Use Agent},
   author  = {Si, Ruiyang and
             Lv, Guodong and
@@ -212,9 +258,9 @@
   year    = {2026},
   url     = {https://arxiv.org/abs/2612.17172}
 }</pre></div>
-  </details>
-  <button type="button" data-bib="all" class="bib-all">Download both citations (.bib)</button>
- </section>
+</details>
+<button class="bib-all" data-bib="all" type="button">Download both citations (.bib)</button>
+</section>
 </article>
 </main>
 <footer class="wide"><span>DAGroup, Peking University <span class="corresponding">† Corresponding author</span></span><a href="#top">Back to top</a></footer>

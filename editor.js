@@ -227,7 +227,7 @@ function startWorkbench(paper){
   function outline(){
     heading('Sections');
     note('Choose a section, then click a title, paragraph, caption or table cell to edit it. Use the text toolbar to insert or remove a block.');
-    for(const [id,label] of [['top','Title and byline'],['tldr','Opening'],['real','Real robot videos'],['method'],['demos'],['results'],['transfer'],['resources'],['citation']]){
+    for(const [id,label] of [['top','Title and byline'],['tldr','Opening'],['real','Real robot videos'],['method'],['demos'],['max','LIBERO-MAX'],['reaction','RT-Bench'],['transfer'],['long','LIBERO-Long'],['resources'],['citation']]){
       const n=id==='top'?$('.opening'):document.getElementById(id);
       main.append(button(label||$('h2',n).textContent,()=>id==='real'?openPanel('films'):jump(n),'ed-list'));
     }
@@ -397,7 +397,7 @@ function startWorkbench(paper){
           added.push({id,label:'Demo '+(s.films.length+added.length+1),caption:'',size:f.size});
         }
         before();
-        if(replace>=0&&s.films[replace])s.films[replace]={...s.films[replace],id:added[0].id,size:added[0].size};
+        if(replace>=0&&s.films[replace])s.films[replace]={...s.films[replace],asset:null,id:added[0].id,size:added[0].size};
         else s.films.push(...added);
         store();paper.showFilms(added[0].id);sync();
         openPanel('films');jump($('#real'));
@@ -450,6 +450,7 @@ function startWorkbench(paper){
       if(n.matches('h3,summary'))t='### '+t;
       lines.push(t);
     }
+    lines.push('## Simulation data', ...Array.from(document.querySelectorAll('#resources .data-links [download]')).map(n=>'['+n.textContent+'](https://ytr-zhang.github.io/pyrua-duplex-preview/data/'+n.getAttribute('download')+')'));
     download(lines.join('\n\n')+'\n','PyRUA-Duplex.md','text/markdown;charset=utf-8');
   }
   async function portable(editable,b){
@@ -482,11 +483,12 @@ function startWorkbench(paper){
         }
       }
       root.querySelectorAll('script[id^="robot-video-"]').forEach(n=>n.remove());
+      if(!user.films.some(f=>f.asset==='real-voice'))root.querySelector('#real-poster')?.remove();
       for (const clip of user.films) {
         b.textContent='Packing robot videos…';
         const existing=document.getElementById('robot-video-'+clip.id);
         if(existing){root.querySelector('body').append(existing.cloneNode(true));continue}
-        const f=await paper.resolveFilm(clip);
+        const f=await paper.resolveFilm(clip,true);
         if(!f)throw Error('Missing robot clip');
         const data=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f);
@@ -529,5 +531,5 @@ function startWorkbench(paper){
   sync();markNotes();historyState();
   if(!location.hash)status.textContent='Local draft';
   try{if(localStorage.getItem(paper.key))status.textContent='Saved locally'}catch{}
-  if(['#citation','#pipeline','#real','#tldr','#results','#demos','#method','#resources','#transfer'].includes(location.hash))$(location.hash).scrollIntoView({behavior:'instant'});
+  if(['#citation','#pipeline','#real','#tldr','#results','#reaction','#transfer','#long','#max','#demos','#method','#resources','#transfer'].includes(location.hash))$(location.hash).scrollIntoView({behavior:'instant'});
 }

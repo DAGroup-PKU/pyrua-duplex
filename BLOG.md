@@ -2,7 +2,7 @@
 
 Letting robots think, act, and change their minds in real time
 
-Yintianrun Zhang · Kewei Zhang · Wenbo Huang · Guodong Lv · Ruiyang Si · Shukai Gong · Ye Huang · Feixiang Ruan · Jiayu Huang · Hao Chen · Daquan Zhou
+Yintianrun Zhang · Kewei Zhang · Wenbo Huang · Guodong Lv · Ruiyang Si · Ye Huang · Shukai Gong · Feixiang Ruan · Jiayu Huang · Hao Chen · Yichen Liu · Daquan Zhou
 
 DAGroup, Peking University · December 2026
 
@@ -19,6 +19,12 @@ With **PyRUA Coder Harness**, the gripper keeps reaching for the bottle. The rob
 Both robots eventually put the bowl on the stove. If we had only checked the final state, we would have missed the difference.
 
 We built **PyRUA-Duplex** to give a robot a chance to reconsider a program while it’s running. We changed how the robot executes code and handles feedback, keeping the 27B [PyRUA-Coder 1.0](https://dagroup-pku.github.io/PyRUA-Lean/coder/) model and robot tools fixed.
+
+## On the real robot
+
+[Watch the four-part reel with original audio](assets/real-voice.mp4)
+
+0:00 Pen handover · 0:19 Two-arm coordination · 0:48 Bottle handover · 1:21 Change of goal
 
 ## Why wait for a whole program?
 
@@ -56,13 +62,29 @@ One of our first trackers would interrupt a successful grasp. It saw the bowl le
 
 We now retire the bowl’s tabletop location after a confirmed grasp, while continuing to track the destination. The same distinction matters for a slip. An empty gripper closing to push a drawer can look just like fingers closing around an object that fell out. We check whether the gripper was holding something first.
 
+## What if the destination moves?
+
+Suppose the robot has picked up the bowl when someone moves the plate. The grasp is still good. What needs to change is where the robot lets go.
+
+On this type of intervention, PyRUA-Duplex+Coder completed **13 of 30** tasks in the latest LIBERO-MAX run. PyRUA Coder Harness completed **5 of 30**. Across four configurations, Duplex consistently solved **8 to 10 more** of these cases.
+
+[Explore all four LIBERO-MAX runs and eight interventions](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#max)
+
+The gains depend on what changed. With v3.3, Duplex solved three more camera shifts, but three fewer target relocations. Across all 240 dynamic trials it finished **4.33 seconds sooner** on average and solved one more task. The v3 configuration showed the largest number of dynamic solves, **172 of 240** against 158.
+
+### Compare all four runs, including unperturbed trials
+
+Each run pairs two harnesses on 240 layouts with and without a scheduled intervention. That gives 960 episodes per run. Scores include every scheduled case, even when the intervention did not fire. We use the benchmark evaluator at episode end.
+
+The four runs reuse the evaluation design. We compare each configuration with its paired baseline and keep their results separate.
+
 ## How much does interruption help?
 
-In 15 paired goal changes, both runtimes solved **14 of 15** tasks. PyRUA Coder Harness continued the old cell for an average of **15.6 simulation steps** after the update. PyRUA-Duplex+Coder took **zero** additional steps in that cell.
+When a new instruction arrives, how far does the arm continue down the old path? In 15 paired trials, PyRUA Coder Harness ran the old cell for an average of **15.6 more simulation steps**. With PyRUA-Duplex+Coder, the old cell took **no further steps**.
 
-Stopping old work and starting new work are different events. The first tool call in a later cell still took **0.86 seconds** on average with PyRUA-Duplex+Coder, compared with **1.38 seconds** with PyRUA Coder Harness. That call can be a perception query. The arm may move later.
+The next tool call came **0.52 seconds earlier** on average. That call can be a perception query, so the arm may start moving later.
 
-[Explore RT-Bench results](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#results)
+[Explore RT-Bench results](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#reaction)
 
 The moving-target runs tell a different story. Both methods solved 12 of 15. Median episode time fell from **19.39 to 9.04 seconds**. After a slip, PyRUA-Duplex+Coder roughly halved the steps spent finishing the old motion, yet solved one fewer task. Catching a mistake earlier doesn’t guarantee a successful retry.
 
@@ -74,23 +96,27 @@ For a redirect we count completed simulation steps in the original cell after th
 
 The benchmark injects text updates and pause signals. For a slide or a drop it changes the simulated object without telling the policy. In the 1.5-second pause test, mean action calls during the active signal were 12.27 for PyRUA Coder Harness and 0 for PyRUA-Duplex+Coder. The simulator supplies the signal directly, so this test says nothing about hand detection.
 
-## Does it help on longer tasks?
+## Where does Duplex save the most time?
 
-We also compared the two runtimes on ten RoboDojo tasks in Isaac Sim. Across three layouts per task, PyRUA-Duplex+Coder took less policy time on **28 of 30** pairs. It finished successfully on 25 layouts, compared with 23 for PyRUA Coder Harness.
+The clearest example is stacking blocks. Both harnesses finished all ten layouts, but PyRUA-Duplex+Coder cut mean policy time from **78.7 to 45.8 seconds**. The task took about 33 fewer seconds of policy time with the same success rate.
 
 [Stack blocks](assets/stack.mp4) · [Conveyor pick](assets/conveyor.mp4) · [Cover blocks](assets/cover.mp4)
 
-Could a failed episode look fast because it ended early? We looked separately at the 14 pairs where both runs succeeded after warm-up. Mean policy time fell from **89.21 to 62.00 seconds**. These runs include changes to camera rendering and how we batch motion commands. The comparison measures the whole runtime.
+[Compare all completed RoboDojo tasks](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#dojo-chart)
 
-### See all ten RoboDojo tasks
+Across the ten core RoboDojo tasks, Duplex reduced mean policy time on **all ten**. The average fell from 121.9 to 83.6 seconds. Including simulator overhead, the average fell from 160.3 to 118.0 seconds. The number of tasks solved within budget rose from 79 to 81 out of 100.
 
-Each entry covers three matching layouts. Warm time averages the last two, excluding the first layout’s one-time compilation. Success uses the benchmark’s finish check on all three.
+The broader evaluation currently covers **25 of 54 tasks** with all ten layouts paired. Mean policy time fell on **24 of 25** tasks. On this larger set, finish success was slightly lower with Duplex (117 vs. 120 of 250). Only completed task pairs enter these numbers.
 
-### Where the gains get smaller
+### Earlier three-layout comparison and warm-up protocol
 
-In a separate 20-task LIBERO evaluation, each runtime solved 19 tasks. Mean episode time fell from 15.58 to 12.56 seconds. A LIBERO-MAX pilot was more mixed. On dynamic trials both solved 22 of 40, with mean times of 37.82 and 36.35 seconds. On their unperturbed counterparts, PyRUA Coder Harness solved 25 and PyRUA-Duplex+Coder solved 22.
+The videos above come from an earlier three-layout evaluation. Its first layout included one-time compilation. Among 14 warm pairs where both runs succeeded, average policy time fell from 89.21 to 62.00 seconds. The table below reports finish counts across all three layouts and mean policy time on the last two.
 
-All of these comparisons are in simulation. Our next question is how reliably a physical arm can switch goals when sensing, communication, and braking each take time.
+### Do faster starts carry through to the end?
+
+On LIBERO-Long v3.3 the first tool call came **0.68 seconds earlier** and episodes finished **5.75 seconds sooner** on average. Duplex solved 75 of 100 trials, four fewer than the baseline. On a separate 20-task LIBERO evaluation, both solved 19 tasks and mean time fell from 15.58 to 12.56 seconds.
+
+These simulations measure the complete runtime, including perception, scheduling and rendering changes. The hardware reel illustrates interaction. A controlled measurement of physical response time would also need to account for sensing, communication and braking.
 
 ## Resources
 
@@ -111,7 +137,7 @@ pyrualean play --robot libero_xpl \
 
 ### Download the benchmark summaries
 
-We report the per-scenario counts in the simulation summaries at revision `54b1c68`. The RT-Bench file has 30 static pairs and 15 pairs per intervention. The replays show individual examples.
+The plots use the [archived simulation summaries](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/ef960ce685003f88fc3c767504f19390a4f6b075/docs/benchmarks) at revision `ef960ce`. Every comparison pairs the same PyRUA-Coder 1.0 weights and task layouts. Each video is a selected example.
 
 ## Citation
 
@@ -125,11 +151,12 @@ If you use the Duplex runtime or its evaluation, please cite this research previ
             Huang, Wenbo and
             Lv, Guodong and
             Si, Ruiyang and
-            Gong, Shukai and
             Huang, Ye and
+            Gong, Shukai and
             Ruan, Feixiang and
             Huang, Jiayu and
             Chen, Hao and
+            Liu, Yichen and
             Zhou, Daquan},
   year   = {2026},
   note   = {Research preview, DAGroup, Peking University},

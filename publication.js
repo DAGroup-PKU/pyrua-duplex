@@ -83,9 +83,8 @@ const paper=(()=>{
     q('.corresponding').hidden=!state.authors.some(a=>a.corresponding);
     refreshBib();
   }
-  const selector='article #blog-title,.meta span,.standfirst,.prose p:not(.authors),article h2,article h3,article summary,.snippet pre,.hero figcaption,.diagram figcaption,.diagram-title strong,.chart-top strong';
-  // The two removed reference fields occupied positions 21 and 22 in saved v1 drafts.
-  all(selector).filter(n=>!n.closest('#real')).forEach((n,i)=>bind('text-'+(i>=21?i+2:i),n));
+  // Stable keys keep draft edits attached to their text when new figures are inserted.
+  all('article [data-copy]').forEach(n=>bind(n.dataset.copy,n));
   bind('real-heading',q('#real h2'));
   function restore(){
     all('.paper-insert').forEach(n=>{nodes.delete(q('[data-field]',n)?.dataset.field);n.remove()});
@@ -150,10 +149,19 @@ const paper=(()=>{
     cache.set(id,file);
     try{await filmDB(id,file);return true}catch{return false}
   }
-  async function resolveFilm(clip){
+  async function resolveFilm(clip,forExport=false){
     if(cache.has(clip.id))return cache.get(clip.id);
     const packed=document.getElementById('robot-video-'+clip.id);
     if(packed)return packed.textContent;
+    if(clip.asset==='real-voice'){
+      const path='assets/real-voice.mp4';
+      if(!forExport)return path;
+      const response=await fetch(path);
+      if(!response.ok)throw Error('The real robot video is unavailable.');
+      const blob=await response.blob();
+      if(clip.size!==blob.size)throw Error('The real robot video is incomplete.');
+      return blob;
+    }
     try{return await filmDB(clip.id)}catch{return null}
   }
   async function showFilms(preferred){
@@ -161,6 +169,8 @@ const paper=(()=>{
     const section=q('#real'),deck=q('.film-deck'),tabs=q('.switch',deck),video=q('video',deck),label=q('.film-caption');
     const draft=editor&&!document.body.classList.contains('studio-clean');
     const token=++request;
+    const nav=q('.nav-real');
+    if(nav)nav.hidden=!clips.length;
     section.hidden=!draft&&!clips.length;
     deck.hidden=!clips.length;tabs.hidden=clips.length<2;tabs.replaceChildren();
     q('.film-reserve').hidden=!draft||!!clips.length;
@@ -177,6 +187,27 @@ const paper=(()=>{
     label.textContent=clip.caption;label.hidden=!clip.caption;
     video.setAttribute('aria-label',clip.label);
     if(clip.id===selectedID&&video.getAttribute('src'))return;
+    const chapters=q('.chapters',deck);
+    chapters.replaceChildren();
+    chapters.hidden=clip.asset!=='real-voice';
+    video.removeAttribute('poster');
+    video.ontimeupdate=null;
+    if(!chapters.hidden){
+      const poster=document.getElementById('real-poster');
+      video.poster=poster?poster.textContent:'assets/real-voice.jpg';
+      const parts=[[0,'0:00','Pen handover'],[19.2,'0:19','Two-arm coordination'],[48,'0:48','Bottle handover'],[81.6,'1:21','Change of goal']];
+      function updateChapter(){
+        parts.forEach(([at],i)=>chapters.children[i].setAttribute('aria-pressed',String(video.currentTime>=at&&(!parts[i+1]||video.currentTime<parts[i+1][0]))));
+      }
+      parts.forEach(([at,when,name])=>{
+        const b=document.createElement('button');b.type='button';
+        const stamp=document.createElement('span');stamp.textContent=when;b.append(stamp,document.createTextNode(name));
+        b.onclick=()=>{video.currentTime=at;video.play().catch(()=>{});updateChapter()};
+        chapters.append(b);
+      });
+      video.ontimeupdate=updateChapter;
+      updateChapter();
+    }
     video.pause();
     const file=await resolveFilm(clip);
     if(token!==request)return;
