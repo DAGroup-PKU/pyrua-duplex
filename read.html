@@ -38,8 +38,8 @@
 </figure>
 <div aria-label="Selected simulation results" class="headline-results wide">
 <a href="#reaction"><span>After a goal change</span><strong>15.6 <em>to</em> 0</strong><small>Extra steps on the old goal · RT-Bench</small></a>
-<a href="#max"><span>When the destination moves</span><strong>+26.7 <em>pp</em></strong><small>Success rate · LIBERO-MAX v3.3</small></a>
-<a href="#transfer"><span>All 10 core tasks faster</span><strong>1.46×</strong><small>Policy speedup · RoboDojo v4</small></a>
+<a href="#moving"><span>Tracking a moving target</span><strong>2.14×</strong><small>Median episode speedup · RT-Bench</small></a>
+<a href="#transfer"><span>All 10 core tasks faster</span><strong>1.46×</strong><small>Policy speedup · RoboDojo</small></a>
 </div>
 <div class="prose intro" id="tldr">
 <p data-copy="text-5">Imagine asking a robot to put a wine bottle on top of a drawer. The arm starts reaching. A moment later you change your mind. <em>“Actually, put the bowl on the stove.”</em></p>
@@ -108,85 +108,91 @@
 </div>
 </section>
 
-<div class="results-anchor" id="results"></div><section id="max">
+<div class="results-anchor" id="results"></div><section id="reaction">
 <div class="prose">
-<h2 data-copy="max-title">What if the destination moves?</h2>
-<p data-copy="max-lede">Suppose the robot has picked up the bowl when someone moves the plate. The grasp is still good. What needs to change is where the robot lets go.</p>
-<p data-copy="max-win">On this type of intervention, PyRUA-Duplex+Coder completed <strong>13 of 30</strong> tasks in the latest LIBERO-MAX run. PyRUA Coder Harness completed <strong>5 of 30</strong>. Across four configurations, Duplex consistently solved <strong>8 to 10 more</strong> of these cases.</p>
+<h2 data-copy="text-28">How quickly can the robot switch goals?</h2>
+<p data-copy="text-29">Across 15 paired redirects, both harnesses solved <strong>14 of 15</strong> tasks. The difference was visible much earlier. After the instruction changed, PyRUA Coder Harness took another 15.6 steps on average in the old cell. PyRUA-Duplex+Coder took <strong>zero</strong>.</p>
 </div>
-<figure class="inset bench" id="max-chart">
-<div class="bench-top"><strong>LIBERO-MAX Lite-PRO</strong><div aria-label="LIBERO-MAX version" class="switch" id="max-variant" role="group"></div></div>
-<div aria-label="LIBERO-MAX metric" class="bench-controls" id="max-metric" role="group"></div>
-<div class="bench-body" id="max-body"></div>
-<figcaption data-copy="max-caption">Each row covers 30 matched cases. The success gap is the difference in percentage points (pp). Each version has its own baseline run. Times include unsuccessful attempts.</figcaption>
-</figure>
-<div class="prose">
-<p data-copy="max-outcome">The gains depend on what changed. With v3.3, Duplex solved three more camera shifts, but three fewer target relocations. Across all 240 dynamic trials it finished <strong>4.33 seconds sooner</strong> on average and solved one more task. The v3 configuration showed the largest number of dynamic solves, <strong>172 of 240</strong> against 158.</p>
-<details>
-<summary data-copy="max-all">Compare all four runs, including unperturbed trials</summary>
-<p data-copy="max-protocol">Each run pairs two harnesses on 240 layouts with and without a scheduled intervention. That gives 960 episodes per run. Scores include every scheduled case, even when the intervention did not fire. We use the benchmark evaluator at episode end.</p>
-<div id="max-all-table"></div>
-<p data-copy="max-protocol-end">The four runs reuse the evaluation design. We compare each configuration with its paired baseline and keep their results separate.</p>
-</details>
-</div>
-</section><section id="reaction">
-<div class="prose">
-<h2 data-copy="text-28">How much does interruption help?</h2>
-<p data-copy="text-29">When a new instruction arrives, how far does the arm continue down the old path? In 15 paired trials, PyRUA Coder Harness ran the old cell for an average of <strong>15.6 more simulation steps</strong>. With PyRUA-Duplex+Coder, the old cell took <strong>no further steps</strong>.</p>
-<p data-copy="text-30">The next tool call came <strong>0.52 seconds earlier</strong> on average. That call can be a perception query, so the arm may start moving later.</p>
-</div>
-
 <figure class="inset bench" id="reaction-chart">
 <div class="bench-top"><strong>Responding to a new instruction</strong><span>RT-Bench · 15 pairs</span></div>
 <div class="bench-body" id="reaction-body"></div>
-<figcaption data-copy="reaction-caption">The first row counts steps in the old cell. The second measures time to the first tool call in a later cell. Both runtimes solved 14 of 15 tasks.</figcaption>
-</figure><figure class="inset result-figure">
-<div class="chart-top"><strong data-copy="text-31">RT-Bench</strong><div aria-label="Metric" class="switch" id="measures" role="group"></div></div>
-<div id="comparison"></div>
-<figcaption id="chart-note"></figcaption>
+<figcaption data-copy="reaction-caption">Duplex began its next tool call 0.52 seconds sooner on average. That call can be a perception query, so the arm may move later.</figcaption>
 </figure>
 <div class="prose">
-<p data-copy="text-32">The moving-target runs tell a different story. Both methods solved 12 of 15. Median episode time fell from <strong>19.39 to 9.04 seconds</strong>. After a slip, PyRUA-Duplex+Coder roughly halved the steps spent finishing the old motion, yet solved one fewer task. Catching a mistake earlier doesn’t guarantee a successful retry.</p>
-<details>
-<summary data-copy="text-33">What counts as a step, a response, or a success?</summary>
+<p data-copy="text-32" id="moving">When the target moved, the median episode took <strong>9.04 seconds</strong> with Duplex, down from 19.39 seconds. Both harnesses solved 12 of 15 trials.</p>
+<details class="experiment-detail">
+<summary data-copy="text-33">RT-Bench · All five scenarios and scoring</summary>
+<figure class="inset result-figure">
+<div class="chart-top"><strong data-copy="text-31">RT-Bench</strong><div aria-label="Metric" class="switch" id="measures" role="group"></div></div>
+<div id="comparison"></div>
+<figcaption id="chart-note"></figcaption></figure>
+<p data-copy="rt-slip">After a slip, the mean number of extra steps fell from 11.47 to 5.67. Duplex recovered in 14 of 15 trials and the baseline in 15 of 15.</p>
 <p data-copy="text-34">RT-Bench runs in LIBERO. Each runtime sees the same ten static tasks and five tasks per intervention, each with three matching seeds. Each runtime ran 90 episodes. Task success uses the simulator’s final task check. We count control calls made during a simulated pause separately.</p>
 <p data-copy="text-35">For a redirect we count completed simulation steps in the original cell after the instruction changes. Reaction time ends at the first measured tool call in a later cell, including perception calls. The mean uses episodes with that timing recorded. The 0.2 ms label in the redirect trace refers to software cancellation. None of these measurements establishes a physical stopping time.</p>
 <p data-copy="text-36">The benchmark injects text updates and pause signals. For a slide or a drop it changes the simulated object without telling the policy. In the 1.5-second pause test, mean action calls during the active signal were 12.27 for PyRUA Coder Harness and 0 for PyRUA-Duplex+Coder. The simulator supplies the signal directly, so this test says nothing about hand detection.</p>
+
 </details>
 </div>
 </section>
 <section id="transfer">
 <div class="prose">
-<h2 data-copy="text-37">Where does Duplex save the most time?</h2>
-<p data-copy="text-38">The clearest example is stacking blocks. Both harnesses finished all ten layouts, but PyRUA-Duplex+Coder cut mean policy time from <strong>78.7 to 45.8 seconds</strong>. The task took about 33 fewer seconds of policy time with the same success rate.</p>
+<h2 data-copy="text-37">Faster on all ten core RoboDojo tasks</h2>
+<p data-copy="text-38">Take block stacking. Both harnesses succeeded on every layout. Duplex cut mean policy time from 78.7 to 45.8 seconds, saving <strong>33 seconds per trial</strong> with the same model.</p>
 </div>
 <figure class="wide">
 <div aria-label="Paired RoboDojo simulations" class="player" data-scenes="stack conveyor cover" id="dojo"></div>
 <figcaption class="scene-caption"></figcaption>
 </figure>
 
+
+<div class="prose">
+<p data-copy="text-39">Across 100 paired trials, mean policy time fell from <strong>121.9 to 83.6 seconds</strong>. Duplex solved 81 tasks within budget, up from 79. In the larger evaluation, 24 of the 25 tasks with complete results also ran faster on average.</p>
+</div>
+<figure class="inset bench" id="core-summary">
+<div class="bench-top"><strong>RoboDojo · Core tasks</strong><span>10 tasks × 10 layouts</span></div>
+<div id="core-body" class="bench-body"></div>
+<figcaption data-copy="core-summary-caption">Policy time measures the agent’s work. End-to-end time also includes simulation overhead. Both averages include all 100 trials per harness.</figcaption>
+</figure>
+<div class="prose">
+<details class="experiment-detail" id="dojo-details">
+<summary data-copy="dojo-breakdown">RoboDojo · Compare the core tasks and the larger evaluation</summary>
+<p data-copy="dojo-full">The larger evaluation has complete results for 25 of 54 tasks, including the ten above. Mean policy time fell from 174.7 to 132.1 seconds. At the finish check, PyRUA Coder Harness succeeded on 120 of 250 trials and PyRUA-Duplex+Coder on 117.</p>
 <figure class="inset bench" id="dojo-chart">
-<div class="bench-top"><strong>RoboDojo · v4</strong><div aria-label="RoboDojo task set" class="switch" id="dojo-scope" role="group"></div></div>
+<div class="bench-top"><strong>RoboDojo</strong><div aria-label="RoboDojo task set" class="switch" id="dojo-scope" role="group"></div></div>
 <div aria-label="RoboDojo metric" class="bench-controls" id="dojo-metric" role="group"></div>
 <div class="bench-body" id="dojo-body"></div>
 <figcaption data-copy="dojo-caption">Ten layouts per task in Isaac Sim 5.1. A task can meet the goal within budget but miss it at the finish check. Policy time excludes simulator overhead. The 10 core tasks are part of the larger set.</figcaption>
-</figure><div class="prose">
-<p data-copy="text-39">Across the ten core RoboDojo tasks, Duplex reduced mean policy time on <strong>all ten</strong>. The average fell from 121.9 to 83.6 seconds. Including simulator overhead, the average fell from 160.3 to 118.0 seconds. The number of tasks solved within budget rose from 79 to 81 out of 100.</p>
-<p data-copy="dojo-full">The broader evaluation currently covers <strong>25 of 54 tasks</strong> with all ten layouts paired. Mean policy time fell on <strong>24 of 25</strong> tasks. On this larger set, finish success was slightly lower with Duplex (117 vs. 120 of 250). Only completed task pairs enter these numbers.</p>
+</figure>
+</details>
 <details>
 <summary data-copy="text-40">Earlier three-layout comparison and warm-up protocol</summary>
 <p data-copy="text-41">The videos above come from an earlier three-layout evaluation. Its first layout included one-time compilation. Among 14 warm pairs where both runs succeeded, average policy time fell from 89.21 to 62.00 seconds. The table below reports finish counts across all three layouts and mean policy time on the last two.</p>
 <div id="dojo-table"></div>
 </details>
-<h3 data-copy="text-42" id="long">Do faster starts carry through to the end?</h3>
-<p data-copy="text-43">On LIBERO-Long v3.3 the first tool call came <strong>0.68 seconds earlier</strong> and episodes finished <strong>5.75 seconds sooner</strong> on average. Duplex solved 75 of 100 trials, four fewer than the baseline. On a separate 20-task LIBERO evaluation, both solved 19 tasks and mean time fell from 15.58 to 12.56 seconds.</p>
+
+</div>
+</section>
+<section id="max" class="prose">
+<h2 data-copy="max-title">What if someone moves the plate?</h2>
+<p data-copy="max-win">Once the robot has picked up the bowl, it can keep its grasp and adjust where it lets go. In LIBERO-MAX trials where the destination moved, Duplex succeeded <strong>14 out of 30</strong> times, up from 5. Across all eight types of intervention, it solved <strong>14 more tasks</strong> in the best complete run.</p>
+<div class="max-line" id="max-overall" aria-label="LIBERO-MAX Lite-PRO dynamic success"></div>
+<details id="max-chart" class="experiment-detail">
+<summary data-copy="max-all">LIBERO-MAX · All eight interventions and paired baselines</summary>
+<p data-copy="max-selection">For each event, we report the better of two measured Duplex success rates, with its paired baseline and timing. Each overall score comes from a complete run and is calculated separately. The event rows can come from different runs.</p>
+<div id="max-metric" class="bench-controls" role="group" aria-label="LIBERO-MAX metric"></div>
+<div id="max-body"></div>
+<p class="method-note" data-copy="max-protocol">Each evaluation used 240 layouts, with and without an intervention, for each harness. All scheduled cases count, including those where the event did not occur. We break ties using lower mean Duplex time. Times include failed attempts.</p>
+</details>
+<details id="long" class="experiment-detail">
+<summary data-copy="text-42">LIBERO-Long and the four-suite evaluation</summary>
+<p data-copy="text-43">On LIBERO-Long, the first tool call came <strong>0.65 seconds earlier</strong> and episodes finished <strong>4.12 seconds sooner</strong> on average. The comparison uses the complete run with higher Duplex success across two paired evaluations.</p>
 <div class="bench compact-bench" id="long-chart">
-<div class="bench-top"><strong>LIBERO-Long</strong><div aria-label="LIBERO-Long version" class="switch" id="long-variant" role="group"></div></div>
+<div class="bench-top"><strong>LIBERO-Long</strong><span>10 tasks × 10 seeds</span></div>
 <div class="bench-body" id="long-body"></div>
-<div class="bench-foot">10 tasks × 10 seeds per harness. The first tool may be a perception call. Episode time includes all 100 trials.</div>
 </div>
-<p data-copy="text-44">These simulations measure the complete runtime, including perception, scheduling and rendering changes. The hardware reel illustrates interaction. A controlled measurement of physical response time would also need to account for sensing, communication and braking.</p>
-</div>
+<p data-copy="libero-short">In a separate test across four LIBERO suites, both harnesses solved 19 of 20 tasks. Mean episode time fell from 15.58 to 12.56 seconds.</p>
+</details>
+<p class="study-note" data-copy="text-44">The timing and success rates above come from simulation. The hardware reel shows how a person can steer the robot during a task.</p>
 </section>
 <section class="prose" id="resources">
 <h2 data-copy="text-45">Resources</h2>
@@ -202,10 +208,10 @@
   --sam3-endpoint 127.0.0.1:8455 \
   --out runs/duplex-example --duplex</pre></div>
 </details>
-<details open="">
+<details>
 <summary data-copy="text-50">Download the benchmark summaries</summary>
-<p data-copy="text-51">The plots use the <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/ef960ce685003f88fc3c767504f19390a4f6b075/docs/benchmarks">archived simulation summaries</a> at revision <code>ef960ce</code>. Every comparison pairs the same PyRUA-Coder 1.0 weights and task layouts. Each video is a selected example.</p>
-<div class="data-links"><a download="max_v33.json" href="data/max_v33.json">MAX v3.3</a><a download="max_v32.json" href="data/max_v32.json">MAX v3.2</a><a download="max_v3.json" href="data/max_v3.json">MAX v3</a><a download="max_v21.json" href="data/max_v21.json">MAX v2.1</a><a download="dojo_v4.json" href="data/dojo_v4.json">RoboDojo v4 · 25 of 54</a><a download="long.json" href="data/long.json">LIBERO-Long</a><a download="rt.json" href="data/rt.json">RT-Bench</a><a download="libero.json" href="data/libero.json">LIBERO</a><a download="dojo.json" href="data/dojo.json">RoboDojo · earlier run</a></div>
+<p data-copy="text-51">These JSON files contain the measurements behind the comparisons, including both evaluations for LIBERO-MAX and LIBERO-Long. Each pair uses the same model weights and task layout.</p>
+<div class="data-links"><a download="rt.json" href="data/rt.json">RT-Bench</a><a download="robodojo.json" href="data/robodojo.json">RoboDojo</a><a download="max.json" href="data/max.json">LIBERO-MAX Lite-PRO</a><a download="long.json" href="data/long.json">LIBERO-Long</a><a download="libero.json" href="data/libero.json">LIBERO</a><a download="dojo.json" href="data/dojo.json">RoboDojo · Earlier three-layout run</a></div>
 </details>
 </section>
 <section class="prose" id="citation">

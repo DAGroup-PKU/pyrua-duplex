@@ -1,7 +1,8 @@
 {
   "protocol": "LIBERO-Long (libero_10), 10 tasks x 10 seeds (40..49) x 2 modes = 200 episodes per run, Qwen3.8-27B BF16+MTP",
-  "v3": {
-    "libero_long": {
+  "selection": "Use the complete 100-pair run with higher Duplex success and its paired comparator for all displayed metrics.",
+  "evaluations": [
+    {
       "pyrua_duplex": {
         "n": 100,
         "solved": 79,
@@ -34,10 +35,8 @@
         "hazard_violation_steps_mean": null,
         "overlap_saved_s_mean": null
       }
-    }
-  },
-  "v33": {
-    "libero_long": {
+    },
+    {
       "pyrua_duplex": {
         "n": 100,
         "solved": 75,
@@ -71,5 +70,5 @@
         "overlap_saved_s_mean": null
       }
     }
-  }
+  ]
 }

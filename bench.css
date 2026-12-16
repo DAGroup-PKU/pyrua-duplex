@@ -106,3 +106,64 @@
  .headline-results span{font-size:14px}
 }
 @media(max-width:365px){.nav-inner nav a[href="#real"]{display:none}}
+
+/* A single compact comparison in the article, with paired details on demand. */
+#max{margin-top:46px}
+#max h2{font-size:clamp(24px,2.25vw,30px);margin-bottom:16px}
+.max-line{margin-top:23px;border-top:1px solid var(--line);padding:19px 0 16px;font-variant-numeric:tabular-nums}
+.scope-title{font-size:15px;font-weight:590;letter-spacing:-.02em;color:var(--ink)}
+.score-strip{display:grid;grid-template-columns:1fr 1fr minmax(90px,.54fr);margin-top:10px;gap:14px;line-height:1.35}
+.score-strip>div{color:var(--red);min-width:0}
+.score-strip>div:first-child{color:var(--blue)}
+.score-strip>div:last-child{text-align:right}
+.score-strip span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.score-strip b{font-size:clamp(22px,2.1vw,28px);font-weight:600;letter-spacing:-.04em;white-space:nowrap}
+.score-strip small{color:var(--soft);font-size:14px;margin-left:4px}
+#max .max-line+details{margin-top:0}
+.experiment-detail .bench,.experiment-detail .result-figure{width:100%;margin:12px 0 15px;padding:8px 0 15px;border:0;container-type:inline-size}
+.experiment-detail .pair-row{min-height:50px;padding-block:7px}
+.experiment-detail .pair-row .pair-label{font-size:15px}
+.experiment-detail .chart-top{gap:8px}
+.experiment-detail p{margin-block:8px 15px}
+.experiment-detail .bench-controls{margin-block:12px}
+.experiment-detail .bench-foot,.experiment-detail .method-note{font-size:14px;color:var(--soft);line-height:1.5}
+.experiment-detail .result-figure figcaption{min-height:0}
+.prose .study-note{font-size:15px;color:var(--soft);margin-top:20px;line-height:1.55}
+#max-chart{container-type:inline-size}
+#max-metric{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.event-table{width:100%;table-layout:fixed;letter-spacing:-.02em;border-collapse:collapse;margin:0}
+.event-table th,.event-table td{padding:9px 6px;font-size:14px;line-height:1.35;vertical-align:middle;overflow-wrap:anywhere}
+.event-table th:first-child,.event-table td:first-child{width:29%;text-align:left}
+.event-table th:last-child,.event-table td:last-child{width:15%;color:var(--soft)}
+.event-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.event-table tbody th{font-weight:465;color:#333c47}
+.event-table thead th{font-weight:575;font-size:13px}
+.event-table th:nth-child(2){color:var(--blue)}
+.event-table th:nth-child(3),.event-table td.better{color:var(--red)}
+.event-table .overall{background:#f2f5f8}
+.event-table .overall th,.event-table .overall td{font-weight:640}
+.event-table td.better{font-weight:565}
+#core-summary,.bench#reaction-chart{margin-block:26px;padding:20px 0}
+@container(max-width:560px){
+ .event-table th:first-child{width:29%}
+ .event-table th:last-child,.event-table td:last-child{width:20%}
+ .event-table thead th{font-size:12px;line-height:1.2;hyphens:auto}
+ .event-table td,.event-table tbody th{font-size:13px;padding:8px 3px}
+ .event-table td{letter-spacing:-.04em}
+ #max-metric button{padding:6px 4px}
+}
+@container(max-width:370px){
+ .event-table td,.event-table th,.event-table tbody th{font-size:12px;padding:7px 2px}
+ .event-table th:first-child{width:28%}
+ .event-table th:last-child,.event-table td:last-child{width:22%}
+}
+@media(max-width:560px){
+ .score-strip{grid-template-columns:1fr;gap:8px}
+ .score-strip>div{display:grid;grid-template-columns:1fr 60px 78px;align-items:baseline;gap:5px;text-align:left}
+ .score-strip span{margin-bottom:0;font-size:14px;font-weight:520}
+ .score-strip b{font-size:19px;text-align:right;grid-column:3;grid-row:1}
+ .score-strip small{grid-column:2;grid-row:1;text-align:right;font-size:13px;margin:0}
+ .score-strip>div:last-child{text-align:left;border-top:1px solid #e2e6ea;padding-top:6px}
+ .score-strip>div:last-child b{grid-column:2/4}
+ .experiment-detail #comparison{margin-top:7px}
+}

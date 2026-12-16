@@ -218,6 +218,7 @@ function startWorkbench(paper){
   }
   function jump(n){
     if(!n)return;
+    if(n.tagName==='DETAILS')n.open=true;
     for(let p=n;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
     if(innerWidth<930)close();
     if(highlighted)highlighted.classList.remove('ed-mark');
@@ -227,7 +228,7 @@ function startWorkbench(paper){
   function outline(){
     heading('Sections');
     note('Choose a section, then click a title, paragraph, caption or table cell to edit it. Use the text toolbar to insert or remove a block.');
-    for(const [id,label] of [['top','Title and byline'],['tldr','Opening'],['real','Real robot videos'],['method'],['demos'],['max','LIBERO-MAX'],['reaction','RT-Bench'],['transfer'],['long','LIBERO-Long'],['resources'],['citation']]){
+    for(const [id,label] of [['top','Title and byline'],['tldr','Opening'],['real','Real robot videos'],['method'],['demos'],['reaction','RT-Bench'],['transfer'],['max','LIBERO-MAX'],['long','LIBERO-Long'],['resources'],['citation']]){
       const n=id==='top'?$('.opening'):document.getElementById(id);
       main.append(button(label||$('h2',n).textContent,()=>id==='real'?openPanel('films'):jump(n),'ed-list'));
     }
