@@ -233,11 +233,23 @@ function film(root){
 }
 $$('.player').forEach(film);
 
+function setupArchitecture() {
+  const root = document.getElementById('architecture');
+  if (!root) return;
+  const modes = {all:'Overview', goal:'New goal', shift:'Target shift'};
+  const notes = root.querySelectorAll('[data-note-for]');
+  switches(root.querySelector('.switch'), modes, key => {
+    root.dataset.focus = key;
+    notes.forEach(n => { n.hidden = n.dataset.noteFor !== key; });
+  });
+}
+setupArchitecture();
+
 function createDiagram(){
   const scrub=$('#scrub'), lanes=$('.lanes'), btn=$('#animate');
   let frame=null,prev=0,progress=1;
   const lines=[
-    [0,'The model is writing the first statement. Both robots are waiting for the object name.'],
+    [0,'The model is writing the first statement. Both runtimes are waiting for the locate call.'],
     [.12,'PyRUA-Duplex+Coder starts looking for the bottle. The model can keep writing while the camera image is processed.'],
     [.28,'PyRUA-Duplex+Coder can start reaching. PyRUA Coder Harness waits for the full cell.'],
     [.47,'Both arms are now reaching for the bottle. The next instruction will make that reach obsolete.'],

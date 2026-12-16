@@ -306,16 +306,20 @@ function startWorkbench(paper){
     main.append(button('Back to authors',()=>openPanel('authors'),'ed-subtle'));
     name.focus();
   }
+  // Existing comments refer to the ordinal of each figure before the architecture was added.
+  const originalFigures=()=>$$('article figure:not(#architecture)');
   function anchor(n){
+    if(n?.id==='architecture')return 'architecture';
     if(n?.dataset.field)return n.dataset.field;
-    if(n?.matches('figure'))return 'figure-'+$$('article figure').indexOf(n);
+    if(n?.matches('figure'))return 'figure-'+originalFigures().indexOf(n);
     if(n?.matches('.authors'))return 'byline';
     return 'citation';
   }
   function find(id){
+    if(id==='architecture')return $('#architecture');
     if(id==='byline')return $('.authors');
     if(id==='citation')return $('#citation');
-    if(id.startsWith('figure-'))return $$('article figure')[Number(id.slice(7))];
+    if(id.startsWith('figure-'))return originalFigures()[Number(id.slice(7))];
     return nodes.get(id);
   }
   function markNotes(){
@@ -442,6 +446,11 @@ function startWorkbench(paper){
     for(const n of $$('article h2,article h3,.prose p,article figcaption,article pre,article summary,article table')){
       if(n.closest('[hidden]')||(n.closest('#real')&&!s.films.length))continue;
       if(n.closest('#real')){lines.push('## '+n.textContent,...s.films.map(f=>f.label+' — '+f.caption));continue;}
+      if(n.closest('#architecture')){
+        lines.push('!['+$('#arch-heading').textContent+']('+$('#architecture').dataset.vector+')',
+          ...$$('.arch-notes [data-copy]').filter(x=>!x.hidden).map(x=>x.textContent));
+        continue;
+      }
       if(n.tagName==='TABLE'){
         const rows=$$('tr',n).map(tr=>'| '+$$('th,td',tr).map(c=>c.innerText.replaceAll('\n',' ')).join(' | ')+' |');
         rows.splice(1,0,'| --- | --- | --- |');lines.push(rows.join('\n'));continue;
@@ -540,5 +549,5 @@ function startWorkbench(paper){
   }
   if(!location.hash)status.textContent='Local draft';
   try{if(localStorage.getItem(paper.key))status.textContent='Saved locally'}catch{}
-  if(['#citation','#sim','#pipeline','#real','#tldr','#results','#reaction','#transfer','#long','#max','#demos','#method','#resources','#transfer'].includes(location.hash))$(location.hash).scrollIntoView({behavior:'instant'});
+  if(['#citation','#sim','#architecture','#pipeline','#real','#tldr','#results','#reaction','#transfer','#long','#max','#demos','#method','#resources','#transfer'].includes(location.hash))$(location.hash).scrollIntoView({behavior:'instant'});
 }

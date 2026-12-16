@@ -371,8 +371,6 @@ td:last-child{color:var(--red)}
 .film-deck video{display:block;width:100%;max-height:74vh;border-radius:6px;background:#13171c}
 .film-caption{margin-top:13px;font-size:15px;line-height:1.6;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
 
-.diagram-files{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;line-height:1.5;letter-spacing:-.014em;color:var(--red);margin-top:12px}
-.diagram-files a{text-decoration-color:#d2aab2}
 
 /* Hardware films and article hierarchy */
 :root{--red:#a21c31}
@@ -486,3 +484,45 @@ td:last-child{color:var(--red)}
 .film-speed.is-reel b{background:#fff;color:#172531}
 .film-speed.is-reel{font-size:clamp(9px,1.63cqw,18px)}
 @media(max-width:450px){.film-speed{font-size:clamp(9px,2.75cqw,11px)}}
+
+/* PyRUA-Duplex architecture */
+#architecture{margin-block:42px;padding:17px 0 21px;border-block:1px solid var(--line)}
+#architecture .arch-head{display:flex;align-items:center;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;font-size:19px;letter-spacing:-.025em}
+#architecture .switch:empty{display:none}
+#architecture .switch button[data-key="shift"][aria-pressed="true"]{color:#16766a}
+#architecture .arch-art{margin:17px 0 0}
+#architecture svg{display:block;width:100%;height:auto;margin-inline:auto}
+#architecture .arch-portrait{display:none;max-width:480px}
+#architecture [data-prop="bottle"],#architecture[data-focus="shift"] :is([data-branch="voice"],[data-prop="pen"]){display:none}
+#architecture[data-focus="shift"] [data-prop="bottle"]{display:inline}
+#architecture[data-focus="shift"] [data-branch="model"]{opacity:.44}
+#architecture[data-focus="shift"] [data-branch="goal"],#architecture[data-focus="goal"] [data-branch="shift"]{opacity:.23}
+#architecture .arch-notes{border-top:1px solid #e6e9ed;padding-top:13px;margin-top:9px}
+#architecture .arch-notes b{font-weight:600;color:var(--ink)}
+#architecture .arch-notes div[hidden]{display:none}
+#architecture [data-runtime]{display:none}
+#architecture[data-focus="all"] [data-runtime="all"],
+#architecture[data-focus="goal"] [data-runtime="goal"],
+#architecture[data-focus="shift"] [data-runtime="shift"]{display:inline}
+#architecture .arch-notes code{font-size:.92em}
+@media(max-width:480px){
+ #architecture .arch-portrait{width:calc(100% + 16px);margin-inline:-8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #architecture [data-branch]{transition:opacity 180ms ease}
+}
+@media(max-width:760px){
+ #architecture{margin-block:32px;padding-block:17px}
+ #architecture .arch-head{font-size:18px}
+ #architecture .arch-art{margin-top:13px}
+ #architecture .arch-landscape{display:none}
+ #architecture .arch-portrait{display:block}
+ #architecture .switch{gap:0 22px}
+ #architecture .switch button{font-size:14px}
+}
+@media(max-width:380px){#architecture .switch{column-gap:15px}}
+@media print{
+ #architecture .arch-landscape{display:block!important}
+ #architecture .switch,#architecture .arch-portrait{display:none!important}
+ #architecture{break-inside:avoid}
+}

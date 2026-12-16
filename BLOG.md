@@ -47,13 +47,13 @@ A coding agent controls the robot by writing Python. A single cell can locate a 
 
 **PyRUA-Duplex** starts work as soon as a statement is ready and interrupts it when the goal changes. We keep the 27B [PyRUA-Coder 1.0](https://dagroup-pku.github.io/PyRUA-Lean/coder/) model and robot tools fixed.
 
-![When the goal changes](assets/pipeline_duplex.svg)
+![PyRUA-Duplex architecture](assets/architecture_duplex.svg)
 
-[Replay the interactive diagram](https://dagroup-pku.github.io/pyrua-duplex/#pipeline)
+[Explore the two feedback paths](https://dagroup-pku.github.io/pyrua-duplex/#architecture)
 
 ### Act while thinking
 
-Suppose the model starts writing `robo.locate("wine bottle")`. As soon as the object name is clear, we can start looking for it in the current image. When the parser has a complete Python statement, the runtime can execute it while the model writes the next one. If the model takes longer to finish the cell, the robot can spend some of that time moving.
+Suppose the model starts writing `robo.locate("wine bottle")`. Once the parser sees the complete `locate` call, SAM3 can start finding the bottle in the current image. When the parser has a complete Python statement, the runtime can execute it while the model writes the next one. If the model takes longer to finish the cell, the robot can spend some of that time moving.
 
 ### See while moving
 
@@ -66,6 +66,10 @@ The bottle may shift between the first image and the grasp. Our **non-privileged
 When the speaker asks for a handover instead of a drop into the pen holder, the destination changes. Duplex interrupts the current action, cancels outstanding generation and tells the next turn which statements actually ran.
 
 This is *full-duplex execution*. The robot can receive feedback while it acts. A new goal starts a fresh model turn through a streaming API, without retraining the model.
+
+![When the goal changes](assets/pipeline_duplex.svg)
+
+[Replay the interactive diagram](https://dagroup-pku.github.io/pyrua-duplex/#pipeline)
 
 ## When does the robot change course?
 

@@ -20,4 +20,6 @@ The hardware demonstrations are qualitative. The paired comparisons and benchmar
 
 The homepage opens in reading mode. The footer provides access to draft editing. Open [edit.html](edit.html) to start in editing mode. Changes stay in the browser until export. The [reader](read.html) always displays the published version.
 
-[Vector diagram](assets/pipeline_duplex.svg) · [4000 × 1680 PNG](assets/pipeline_duplex.png) · [Duplex source](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex)
+[Architecture](assets/architecture_duplex.svg) · [4800 × 2480 PNG](assets/architecture_duplex.png)
+
+[Execution timeline](assets/pipeline_duplex.svg) · [4000 × 1680 PNG](assets/pipeline_duplex.png) · [Duplex source](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex)
