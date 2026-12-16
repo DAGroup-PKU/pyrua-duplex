@@ -42,7 +42,9 @@ Suppose the model starts writing `robo.locate("wine bottle")`. As soon as the ob
 
 ### See while moving
 
-The bottle may shift between the first image and the grasp. During an approach, a visual tracker checks color and depth every four control steps. With a **20 Hz** simulated control loop, that gives us a **5 Hz** visual update. For small shifts, it updates the target of the ongoing motion. The instruction is still right. Only the coordinates have changed.
+The bottle may shift between the first image and the grasp. Our **non-privileged target tracking** uses RGB-D and SAM3 to estimate where it moved. In LIBERO, the tracker checks every four control steps and adjusts the ongoing reach for small shifts.
+
+**Zero privileged state for target poses.** The policy receives no simulator-provided target position, velocity or displacement vector. See the [observation protocol](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#observations) for the inputs used by the host.
 
 ### Know when to stop
 
@@ -66,11 +68,15 @@ We now retire the bowl’s tabletop location after a confirmed grasp, while cont
 
 Across 15 paired redirects, both harnesses solved **14 of 15** tasks. The difference was visible much earlier. After the instruction changed, PyRUA Coder Harness took another 15.6 steps on average in the old cell. PyRUA-Duplex+Coder took **zero**.
 
-When the target moved, the median episode took **9.04 seconds** with Duplex, down from 19.39 seconds. Both harnesses solved 12 of 15 trials.
+When the target moved, both harnesses solved **12 of 15** trials. Duplex was faster in all nine pairs where both succeeded. Across all 15 pairs, median episode time fell from 19.39 to **9.04 seconds**.
+
+How often did the robot finish without closing the gripper a second time? In a [post-hoc analysis](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#rt-bench) of the recorded actions, Duplex solved **12 of 15** trials with one close cycle. The baseline solved **0 of 15** that way.
 
 ### RT-Bench · All five scenarios and scoring
 
 [Explore RT-Bench results](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#reaction)
+
+We count a new close cycle when the gripper switches from open to close. Holding or repeating the close command adds no cycle. This is a retry measure. Contact quality on the first grasp was not scored. [Per-episode measurements](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/benchmarks/rt_bench_3seed_pairs.jsonl)
 
 After a slip, the mean number of extra steps fell from 11.47 to 5.67. Duplex recovered in 14 of 15 trials and the baseline in 15 of 15.
 

@@ -86,7 +86,8 @@
 <h3 data-copy="text-14">Act while thinking</h3>
 <p data-copy="text-15">Suppose the model starts writing <code>robo.locate("wine bottle")</code>. As soon as the object name is clear, we can start looking for it in the current image. When the parser has a complete Python statement, the runtime can execute it while the model writes the next one. If the model takes longer to finish the cell, the robot can spend some of that time moving.</p>
 <h3 data-copy="text-16">See while moving</h3>
-<p data-copy="text-17">The bottle may shift between the first image and the grasp. During an approach, a visual tracker checks color and depth every four control steps. With a <strong>20 Hz</strong> simulated control loop, that gives us a <strong>5 Hz</strong> visual update. For small shifts, it updates the target of the ongoing motion. The instruction is still right. Only the coordinates have changed.</p>
+<p data-copy="text-17">The bottle may shift between the first image and the grasp. Our <strong>non-privileged target tracking</strong> uses RGB-D and SAM3 to estimate where it moved. In LIBERO, the tracker checks every four control steps and adjusts the ongoing reach for small shifts.</p>
+<p data-copy="observation-scope"><strong>Zero privileged state for target poses.</strong> The policy receives no simulator-provided target position, velocity or displacement vector. See the <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#observations">observation protocol</a> for the inputs used by the host.</p>
 <h3 data-copy="text-18">Know when to stop</h3>
 <p data-copy="text-19">A request for the bowl changes the task itself. Now tracking the bottle more accurately won’t help. Duplex interrupts the current action, cancels outstanding generation, and tells the next turn what actually ran. A line of code that the model wrote but never executed shouldn’t convince it that it’s holding a bottle.</p>
 <p data-copy="text-20">We call this <em>full-duplex execution</em>. The runtime can take in feedback while the robot acts. A new goal can start a fresh model turn using an ordinary streaming API. We can do this without training the model to accept new inputs mid-generation.</p>
@@ -119,13 +120,15 @@
 <figcaption data-copy="reaction-caption">Duplex began its next tool call 0.52 seconds sooner on average. That call can be a perception query, so the arm may move later.</figcaption>
 </figure>
 <div class="prose">
-<p data-copy="text-32" id="moving">When the target moved, the median episode took <strong>9.04 seconds</strong> with Duplex, down from 19.39 seconds. Both harnesses solved 12 of 15 trials.</p>
+<p data-copy="text-32" id="moving">When the target moved, both harnesses solved <strong>12 of 15</strong> trials. Duplex was faster in all nine pairs where both succeeded. Across all 15 pairs, median episode time fell from 19.39 to <strong>9.04 seconds</strong>.</p>
+<p data-copy="rt-retry">How often did the robot finish without closing the gripper a second time? In a <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#rt-bench">post-hoc analysis</a> of the recorded actions, Duplex solved <strong>12 of 15</strong> trials with one close cycle. The baseline solved <strong>0 of 15</strong> that way.</p>
 <details class="experiment-detail">
 <summary data-copy="text-33">RT-Bench · All five scenarios and scoring</summary>
 <figure class="inset result-figure">
 <div class="chart-top"><strong data-copy="text-31">RT-Bench</strong><div aria-label="Metric" class="switch" id="measures" role="group"></div></div>
 <div id="comparison"></div>
 <figcaption id="chart-note"></figcaption></figure>
+<p data-copy="rt-cycle-protocol">We count a new close cycle when the gripper switches from open to close. Holding or repeating the close command adds no cycle. This is a retry measure. Contact quality on the first grasp was not scored. <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/benchmarks/rt_bench_3seed_pairs.jsonl">Per-episode measurements</a></p>
 <p data-copy="rt-slip">After a slip, the mean number of extra steps fell from 11.47 to 5.67. Duplex recovered in 14 of 15 trials and the baseline in 15 of 15.</p>
 <p data-copy="text-34">RT-Bench runs in LIBERO. Each runtime sees the same ten static tasks and five tasks per intervention, each with three matching seeds. Each runtime ran 90 episodes. Task success uses the simulator’s final task check. We count control calls made during a simulated pause separately.</p>
 <p data-copy="text-35">For a redirect we count completed simulation steps in the original cell after the instruction changes. Reaction time ends at the first measured tool call in a later cell, including perception calls. The mean uses episodes with that timing recorded. The 0.2 ms label in the redirect trace refers to software cancellation. None of these measurements establishes a physical stopping time.</p>
