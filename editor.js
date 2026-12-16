@@ -451,7 +451,7 @@ function startWorkbench(paper){
       if(n.matches('h3,summary'))t='### '+t;
       lines.push(t);
     }
-    lines.push('## Simulation data', ...Array.from(document.querySelectorAll('#resources .data-links [download]')).map(n=>'['+n.textContent+'](https://ytr-zhang.github.io/pyrua-duplex-preview/data/'+n.getAttribute('download')+')'));
+    lines.push('## Simulation data', ...Array.from(document.querySelectorAll('#resources .data-links [download]')).map(n=>'['+n.textContent+'](https://dagroup-pku.github.io/pyrua-duplex/data/'+n.getAttribute('download')+')'));
     download(lines.join('\n\n')+'\n','PyRUA-Duplex.md','text/markdown;charset=utf-8');
   }
   async function portable(editable,b){

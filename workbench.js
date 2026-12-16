@@ -755,7 +755,7 @@
 
   function buildBoxGeminiPrompt(elements, instruction) {
     const lines = [
-      'Please revise the following selected block(s) in `ytr-zhang/pyrua-duplex-preview` (`index.html` / `BLOG.md`):',
+      'Please revise the following selected block(s) in `DAGroup-PKU/pyrua-duplex` (`index.html` / `BLOG.md`):',
       '',
       `**Instruction:** ${instruction || 'Improve clarity, conciseness, and polish.'}`,
       '',

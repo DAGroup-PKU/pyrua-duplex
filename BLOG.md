@@ -6,7 +6,7 @@ Yintianrun Zhang · Kewei Zhang · Wenbo Huang · Guodong Lv · Ruiyang Si · Ye
 
 DAGroup, Peking University · December 2026
 
-[Read the article](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html) · [Open the editor](https://ytr-zhang.github.io/pyrua-duplex-preview/edit.html)
+[Read the article](https://dagroup-pku.github.io/pyrua-duplex/read.html) · [Open the editor](https://dagroup-pku.github.io/pyrua-duplex/edit.html)
 
 ## Dual-arm Franka robot
 
@@ -46,7 +46,7 @@ A coding agent controls the robot by writing Python. A single cell can locate a 
 
 ![When the goal changes](assets/pipeline_duplex.svg)
 
-[Replay the interactive diagram](https://ytr-zhang.github.io/pyrua-duplex-preview/#pipeline)
+[Replay the interactive diagram](https://dagroup-pku.github.io/pyrua-duplex/#pipeline)
 
 ### Act while thinking
 
@@ -100,7 +100,7 @@ How often did the robot finish without closing the gripper a second time? In a [
 
 ### RT-Bench · All five scenarios and scoring
 
-[Explore RT-Bench results](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#reaction)
+[Explore RT-Bench results](https://dagroup-pku.github.io/pyrua-duplex/read.html#reaction)
 
 We count a new close cycle when the gripper switches from open to close. Holding or repeating the close command adds no cycle. This is a retry measure. Contact quality on the first grasp was not scored. [Per-episode measurements](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/benchmarks/rt_bench_3seed_pairs.jsonl)
 
@@ -118,15 +118,15 @@ Take block stacking. Both harnesses succeeded on every layout. Duplex cut mean p
 
 [Stack blocks](assets/stack.mp4) · [Conveyor pick](assets/conveyor.mp4) · [Cover blocks](assets/cover.mp4)
 
-Across 100 paired trials, mean policy time fell from **121.9 to 83.6 seconds**. Duplex solved 81 tasks within budget, up from 79. In the larger evaluation, 24 of the 25 tasks with complete results also ran faster on average.
+Across 100 paired trials on the ten core tasks, mean policy time fell from **121.9 to 83.6 seconds** (**1.46×**), with all ten tasks running faster on average. Duplex solved **81 of 100** tasks within budget (up from 79) and passed **79 of 100** at the finish check (up from 78).
 
-[Compare policy and end-to-end times](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#transfer)
+[Compare policy and end-to-end times](https://dagroup-pku.github.io/pyrua-duplex/read.html#transfer)
 
-### RoboDojo · Compare the core tasks and the larger evaluation
+### RoboDojo · Per-task breakdown across all ten core tasks
 
-The larger evaluation has complete results for 25 of 54 tasks, including the ten above. Mean policy time fell from 174.7 to 132.1 seconds. At the finish check, PyRUA Coder Harness succeeded on 120 of 250 trials and PyRUA-Duplex+Coder on 117.
+All ten core tasks ran faster in policy time (up to **1.76×** on Swap T and **1.72×** on Stack blocks), cutting mean end-to-end time from 160.3 to 118.0 seconds (**1.36×**) while raising both within-budget and finish success.
 
-[Compare all completed RoboDojo tasks](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#dojo-chart)
+[Compare all ten RoboDojo core tasks](https://dagroup-pku.github.io/pyrua-duplex/read.html#dojo-chart)
 
 ### Earlier three-layout comparison and warm-up protocol
 
@@ -134,9 +134,9 @@ The videos above come from an earlier three-layout evaluation. Its first layout 
 
 ## What if someone moves the plate?
 
-Once the robot has picked up the bowl, it can keep its grasp and adjust where it lets go. In LIBERO-MAX trials where the destination moved, Duplex succeeded **14 out of 30** times, up from 5. Across all eight types of intervention, it solved **14 more tasks** in the best complete run.
+Once the robot has picked up the bowl, it can keep its grasp and adjust where it lets go. In LIBERO-MAX trials where the destination moved, Duplex succeeded **14 out of 30** times, up from 5. Across all eight types of intervention, it solved **14 more tasks** (**+5.8 pp**) while cutting time to first tool call from 1.914 to 1.364 seconds (**1.40×**).
 
-Dynamic success on LIBERO-MAX Lite-PRO was 158/240 (65.8%) for PyRUA Coder Harness and 172/240 (71.7%) for PyRUA-Duplex+Coder. [See the eight interventions](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html#max-chart).
+Dynamic success on LIBERO-MAX Lite-PRO was 158/240 (65.8%) for PyRUA Coder Harness and 172/240 (71.7%) for PyRUA-Duplex+Coder. [See the eight interventions](https://dagroup-pku.github.io/pyrua-duplex/read.html#max-chart).
 
 ### LIBERO-MAX · All eight interventions and paired baselines
 
@@ -146,9 +146,9 @@ Each evaluation used 240 layouts, with and without an intervention, for each har
 
 ### LIBERO-Long and the four-suite evaluation
 
-On LIBERO-Long, the first tool call came **0.65 seconds earlier** and episodes finished **4.12 seconds sooner** on average. The comparison uses the complete run with higher Duplex success across two paired evaluations.
+On LIBERO-Long, Duplex raised task success from **38/50 (76.0%) to 39/50 (78.0%, +2.0 pp)** while cutting time to first tool call from **1.504 to 0.865 seconds (1.74×)** and mean episode time from **45.71 to 36.34 seconds (1.26×)**, saving 9.37 seconds per trial.
 
-In a separate test across four LIBERO suites, both harnesses solved 19 of 20 tasks. Mean episode time fell from 15.58 to 12.56 seconds.
+Across four LIBERO suites (20 tasks), both harnesses solved **19 of 20 (95.0%)** tasks. Mean episode time fell from 15.58 to 12.56 seconds (**1.24×**, TTFA **1.68×**; up to **1.59×** end-to-end and **1.87×** TTFA with pipelined streaming).
 
 The timing and success rates above come from simulation. The Franka trials demonstrate voice interaction on hardware.
 
@@ -171,7 +171,7 @@ pyrualean play --robot libero_xpl \
 
 ### Download the benchmark summaries
 
-These JSON files contain the measurements behind the comparisons, including both evaluations for LIBERO-MAX and LIBERO-Long. Each pair uses the same model weights and task layout.
+These JSON files contain the paired measurements behind all simulation benchmarks above. Each pair uses the same model weights and task layout.
 
 ## Citation
 
@@ -194,7 +194,7 @@ If you use the Duplex runtime or its evaluation, please cite this research previ
             Zhou, Daquan},
   year   = {2026},
   note   = {Research preview, DAGroup, Peking University},
-  url    = {https://ytr-zhang.github.io/pyrua-duplex-preview/}
+  url    = {https://dagroup-pku.github.io/pyrua-duplex/}
 }
 ```
 

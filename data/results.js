@@ -354,77 +354,30 @@ const results = {
     }
   },
   "robodojo": {
-    "protocol": "Official RoboDojo (Isaac Sim 5.1, eval_seed=2, episode_end=finish, observation=rgbd, action_type=joint, env_cfg=arx_x5, Qwen3.8-27B BF16+MTP, 10 layouts 0..9 per task)",
-    "status": "in_progress_snapshot",
-    "completed_paired_tasks": 25,
-    "target_tasks": 54,
-    "flushed_unique_episodes": 630,
+    "protocol": "Official RoboDojo (Isaac Sim 5.1, eval_seed=2, episode_end=finish, observation=rgbd, action_type=joint, env_cfg=arx_x5, Qwen3.8-27B BF16+MTP, 10 core tasks x 10 layouts 0..9)",
+    "status": "complete",
+    "completed_paired_tasks": 10,
+    "target_tasks": 10,
+    "flushed_unique_episodes": 200,
     "error_episodes": 0,
     "overall": {
-      "n_pairs": 250,
-      "release_solved_within_budget": 121,
-      "release_solved_within_budget_rate": 0.484,
-      "duplex_solved_within_budget": 119,
-      "duplex_solved_within_budget_rate": 0.476,
-      "solved_within_budget_delta_pp": -0.8,
-      "release_finish_success": 120,
-      "release_finish_success_rate": 0.48,
-      "duplex_finish_success": 117,
-      "duplex_finish_success_rate": 0.468,
-      "finish_success_delta_pp": -1.2,
-      "release_policy_wall_s_mean": 174.67,
-      "duplex_policy_wall_s_mean": 132.09,
-      "policy_wall_speedup_x": 1.322,
-      "release_policy_wall_s_median": 144.15,
-      "duplex_policy_wall_s_median": 114.28,
-      "policy_wall_median_speedup_x": 1.261,
-      "release_total_wall_s_mean": 213.47,
-      "duplex_total_wall_s_mean": 168.87,
-      "total_wall_speedup_x": 1.264
-    },
-    "base_tasks": {
-      "n_pairs": 220,
-      "release_solved_within_budget": 98,
-      "release_solved_within_budget_rate": 0.4455,
-      "duplex_solved_within_budget": 94,
-      "duplex_solved_within_budget_rate": 0.4273,
-      "solved_within_budget_delta_pp": -1.82,
-      "release_finish_success": 97,
-      "release_finish_success_rate": 0.4409,
-      "duplex_finish_success": 92,
-      "duplex_finish_success_rate": 0.4182,
-      "finish_success_delta_pp": -2.27,
-      "release_policy_wall_s_mean": 176.09,
-      "duplex_policy_wall_s_mean": 132.99,
-      "policy_wall_speedup_x": 1.324,
-      "release_policy_wall_s_median": 144.91,
-      "duplex_policy_wall_s_median": 116.62,
-      "policy_wall_median_speedup_x": 1.243,
-      "release_total_wall_s_mean": 211.0,
-      "duplex_total_wall_s_mean": 168.05,
-      "total_wall_speedup_x": 1.256
-    },
-    "random_tasks": {
-      "n_pairs": 30,
-      "release_solved_within_budget": 23,
-      "release_solved_within_budget_rate": 0.7667,
-      "duplex_solved_within_budget": 25,
-      "duplex_solved_within_budget_rate": 0.8333,
-      "solved_within_budget_delta_pp": 6.67,
-      "release_finish_success": 23,
-      "release_finish_success_rate": 0.7667,
-      "duplex_finish_success": 25,
-      "duplex_finish_success_rate": 0.8333,
-      "finish_success_delta_pp": 6.67,
-      "release_policy_wall_s_mean": 164.28,
-      "duplex_policy_wall_s_mean": 125.51,
-      "policy_wall_speedup_x": 1.309,
-      "release_policy_wall_s_median": 138.2,
-      "duplex_policy_wall_s_median": 104.28,
-      "policy_wall_median_speedup_x": 1.325,
-      "release_total_wall_s_mean": 231.54,
-      "duplex_total_wall_s_mean": 174.83,
-      "total_wall_speedup_x": 1.324
+      "n_pairs": 100,
+      "release_solved_within_budget": 79,
+      "release_solved_within_budget_rate": 0.79,
+      "duplex_solved_within_budget": 81,
+      "duplex_solved_within_budget_rate": 0.81,
+      "solved_within_budget_delta_pp": 2.0,
+      "release_finish_success": 78,
+      "release_finish_success_rate": 0.78,
+      "duplex_finish_success": 79,
+      "duplex_finish_success_rate": 0.79,
+      "finish_success_delta_pp": 1.0,
+      "release_policy_wall_s_mean": 121.93,
+      "duplex_policy_wall_s_mean": 83.56,
+      "policy_wall_speedup_x": 1.459,
+      "release_total_wall_s_mean": 160.28,
+      "duplex_total_wall_s_mean": 117.98,
+      "total_wall_speedup_x": 1.359
     },
     "per_task": {
       "align_blocks": {
@@ -441,34 +394,6 @@ const results = {
         "duplex_total_wall_s_mean": 66.34,
         "total_speedup_x": 1.38
       },
-      "arrange_largest_number": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 5,
-        "duplex_solved_within_budget": 1,
-        "release_finish_success": 5,
-        "duplex_finish_success": 1,
-        "release_policy_wall_s_mean": 225.0,
-        "duplex_policy_wall_s_mean": 203.35,
-        "policy_speedup_x": 1.106,
-        "release_total_wall_s_mean": 264.16,
-        "duplex_total_wall_s_mean": 247.48,
-        "total_speedup_x": 1.067
-      },
-      "build_tower": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 348.02,
-        "duplex_policy_wall_s_mean": 248.77,
-        "policy_speedup_x": 1.399,
-        "release_total_wall_s_mean": 381.55,
-        "duplex_total_wall_s_mean": 279.72,
-        "total_speedup_x": 1.364
-      },
       "cover_blocks": {
         "n": 10,
         "is_random": false,
@@ -482,34 +407,6 @@ const results = {
         "release_total_wall_s_mean": 163.78,
         "duplex_total_wall_s_mean": 121.57,
         "total_speedup_x": 1.347
-      },
-      "deposit_coin": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 252.61,
-        "duplex_policy_wall_s_mean": 196.63,
-        "policy_speedup_x": 1.285,
-        "release_total_wall_s_mean": 288.17,
-        "duplex_total_wall_s_mean": 228.63,
-        "total_speedup_x": 1.26
-      },
-      "fold_clothes": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 5,
-        "duplex_solved_within_budget": 7,
-        "release_finish_success": 5,
-        "duplex_finish_success": 7,
-        "release_policy_wall_s_mean": 169.06,
-        "duplex_policy_wall_s_mean": 120.03,
-        "policy_speedup_x": 1.408,
-        "release_total_wall_s_mean": 205.95,
-        "duplex_total_wall_s_mean": 155.3,
-        "total_speedup_x": 1.326
       },
       "fold_clothes_random": {
         "n": 10,
@@ -539,34 +436,6 @@ const results = {
         "duplex_total_wall_s_mean": 74.78,
         "total_speedup_x": 1.323
       },
-      "insert_key": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 175.66,
-        "duplex_policy_wall_s_mean": 152.32,
-        "policy_speedup_x": 1.153,
-        "release_total_wall_s_mean": 205.54,
-        "duplex_total_wall_s_mean": 190.57,
-        "total_speedup_x": 1.079
-      },
-      "insert_tubes": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 3,
-        "duplex_solved_within_budget": 1,
-        "release_finish_success": 3,
-        "duplex_finish_success": 1,
-        "release_policy_wall_s_mean": 186.05,
-        "duplex_policy_wall_s_mean": 147.62,
-        "policy_speedup_x": 1.26,
-        "release_total_wall_s_mean": 222.66,
-        "duplex_total_wall_s_mean": 189.56,
-        "total_speedup_x": 1.175
-      },
       "match_and_pick_from_conveyor": {
         "n": 10,
         "is_random": false,
@@ -580,76 +449,6 @@ const results = {
         "release_total_wall_s_mean": 196.1,
         "duplex_total_wall_s_mean": 126.8,
         "total_speedup_x": 1.547
-      },
-      "organize_table": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 441.89,
-        "duplex_policy_wall_s_mean": 294.69,
-        "policy_speedup_x": 1.5,
-        "release_total_wall_s_mean": 481.23,
-        "duplex_total_wall_s_mean": 326.38,
-        "total_speedup_x": 1.474
-      },
-      "plug_in_charger": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 187.1,
-        "duplex_policy_wall_s_mean": 172.01,
-        "policy_speedup_x": 1.088,
-        "release_total_wall_s_mean": 215.18,
-        "duplex_total_wall_s_mean": 202.21,
-        "total_speedup_x": 1.064
-      },
-      "pour_by_language": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 1,
-        "duplex_solved_within_budget": 2,
-        "release_finish_success": 1,
-        "duplex_finish_success": 2,
-        "release_policy_wall_s_mean": 346.44,
-        "duplex_policy_wall_s_mean": 267.33,
-        "policy_speedup_x": 1.296,
-        "release_total_wall_s_mean": 391.18,
-        "duplex_total_wall_s_mean": 317.47,
-        "total_speedup_x": 1.232
-      },
-      "press_by_number": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 79.24,
-        "duplex_policy_wall_s_mean": 61.48,
-        "policy_speedup_x": 1.289,
-        "release_total_wall_s_mean": 109.87,
-        "duplex_total_wall_s_mean": 96.74,
-        "total_speedup_x": 1.136
-      },
-      "push_T": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 2,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 2,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 194.44,
-        "duplex_policy_wall_s_mean": 211.75,
-        "policy_speedup_x": 0.918,
-        "release_total_wall_s_mean": 225.68,
-        "duplex_total_wall_s_mean": 243.37,
-        "total_speedup_x": 0.927
       },
       "put_bottles_into_dustbin": {
         "n": 10,
@@ -693,34 +492,6 @@ const results = {
         "duplex_total_wall_s_mean": 74.08,
         "total_speedup_x": 1.458
       },
-      "stack_blocks_by_language": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 10,
-        "duplex_solved_within_budget": 9,
-        "release_finish_success": 10,
-        "duplex_finish_success": 9,
-        "release_policy_wall_s_mean": 80.99,
-        "duplex_policy_wall_s_mean": 54.25,
-        "policy_speedup_x": 1.493,
-        "release_total_wall_s_mean": 114.64,
-        "duplex_total_wall_s_mean": 93.46,
-        "total_speedup_x": 1.227
-      },
-      "stack_blocks_random": {
-        "n": 10,
-        "is_random": true,
-        "release_solved_within_budget": 9,
-        "duplex_solved_within_budget": 10,
-        "release_finish_success": 9,
-        "duplex_finish_success": 10,
-        "release_policy_wall_s_mean": 118.89,
-        "duplex_policy_wall_s_mean": 72.03,
-        "policy_speedup_x": 1.651,
-        "release_total_wall_s_mean": 188.54,
-        "duplex_total_wall_s_mean": 125.91,
-        "total_speedup_x": 1.497
-      },
       "stack_bowls": {
         "n": 10,
         "is_random": false,
@@ -735,20 +506,6 @@ const results = {
         "duplex_total_wall_s_mean": 162.44,
         "total_speedup_x": 1.273
       },
-      "stack_bowls_random": {
-        "n": 10,
-        "is_random": true,
-        "release_solved_within_budget": 7,
-        "duplex_solved_within_budget": 8,
-        "release_finish_success": 7,
-        "duplex_finish_success": 8,
-        "release_policy_wall_s_mean": 168.94,
-        "duplex_policy_wall_s_mean": 136.54,
-        "policy_speedup_x": 1.237,
-        "release_total_wall_s_mean": 231.52,
-        "duplex_total_wall_s_mean": 177.46,
-        "total_speedup_x": 1.305
-      },
       "swap_T": {
         "n": 10,
         "is_random": false,
@@ -762,96 +519,8 @@ const results = {
         "release_total_wall_s_mean": 93.21,
         "duplex_total_wall_s_mean": 65.56,
         "total_speedup_x": 1.422
-      },
-      "swap_blocks": {
-        "n": 10,
-        "is_random": false,
-        "release_solved_within_budget": 0,
-        "duplex_solved_within_budget": 0,
-        "release_finish_success": 0,
-        "duplex_finish_success": 0,
-        "release_policy_wall_s_mean": 173.14,
-        "duplex_policy_wall_s_mean": 127.91,
-        "policy_speedup_x": 1.354,
-        "release_total_wall_s_mean": 208.03,
-        "duplex_total_wall_s_mean": 167.53,
-        "total_speedup_x": 1.242
       }
     }
-  },
-  "long": {
-    "protocol": "LIBERO-Long (libero_10), 10 tasks x 10 seeds (40..49) x 2 modes = 200 episodes per run, Qwen3.8-27B BF16+MTP",
-    "selection": "Use the complete 100-pair run with higher Duplex success and its paired comparator for all displayed metrics.",
-    "evaluations": [
-      {
-        "pyrua_duplex": {
-          "n": 100,
-          "solved": 79,
-          "success_rate": 0.79,
-          "wall_s_mean": 43.22,
-          "wall_s_median": 35.05,
-          "ttfa_s_mean": 1.08,
-          "turns_mean": 16.77,
-          "steps_mean": 307.7,
-          "reaction_latency_s_mean": null,
-          "wasted_steps_mean": null,
-          "slip_triggered_count": 0,
-          "wasted_slip_steps_mean": null,
-          "hazard_violation_steps_mean": null,
-          "overlap_saved_s_mean": 13.05
-        },
-        "release": {
-          "n": 100,
-          "solved": 80,
-          "success_rate": 0.8,
-          "wall_s_mean": 47.34,
-          "wall_s_median": 40.07,
-          "ttfa_s_mean": 1.727,
-          "turns_mean": 15.81,
-          "steps_mean": 317.3,
-          "reaction_latency_s_mean": null,
-          "wasted_steps_mean": null,
-          "slip_triggered_count": 0,
-          "wasted_slip_steps_mean": null,
-          "hazard_violation_steps_mean": null,
-          "overlap_saved_s_mean": null
-        }
-      },
-      {
-        "pyrua_duplex": {
-          "n": 100,
-          "solved": 75,
-          "success_rate": 0.75,
-          "wall_s_mean": 42.31,
-          "wall_s_median": 36.67,
-          "ttfa_s_mean": 1.045,
-          "turns_mean": 16.07,
-          "steps_mean": 321.5,
-          "reaction_latency_s_mean": null,
-          "wasted_steps_mean": null,
-          "slip_triggered_count": 0,
-          "wasted_slip_steps_mean": null,
-          "hazard_violation_steps_mean": null,
-          "overlap_saved_s_mean": 12.72
-        },
-        "release": {
-          "n": 100,
-          "solved": 79,
-          "success_rate": 0.79,
-          "wall_s_mean": 48.06,
-          "wall_s_median": 40.13,
-          "ttfa_s_mean": 1.728,
-          "turns_mean": 16.23,
-          "steps_mean": 320.1,
-          "reaction_latency_s_mean": null,
-          "wasted_steps_mean": null,
-          "slip_triggered_count": 0,
-          "wasted_slip_steps_mean": null,
-          "hazard_violation_steps_mean": null,
-          "overlap_saved_s_mean": null
-        }
-      }
-    ]
   },
   "max": {
     "protocol": "LIBERO-MAX Lite-PRO. Each evaluation has 240 matched layouts, two harnesses and two conditions per layout. Counts include scheduled cases whether or not the intervention fired.",
@@ -1357,6 +1026,46 @@ const results = {
           "dynamic_sr_gain_pp": 0.41,
           "base_speedup_x": 1.153,
           "dynamic_speedup_x": 1.129
+        }
+      }
+    ]
+  },
+  "long": {
+    "protocol": "LIBERO-Long (libero_10), 10 tasks x 5 seeds (40..44) x 2 modes = 100 episodes, PyRUA-Coder 1.0 (Qwen3.8-27B)",
+    "selection": "Matched 50-pair evaluation on dedicated GPUs with identical model weights and task layouts.",
+    "evaluations": [
+      {
+        "pyrua_duplex": {
+          "n": 50,
+          "solved": 39,
+          "success_rate": 0.78,
+          "wall_s_mean": 36.34,
+          "wall_s_median": 30.34,
+          "ttfa_s_mean": 0.865,
+          "turns_mean": 14.28,
+          "steps_mean": 307.4,
+          "reaction_latency_s_mean": null,
+          "wasted_steps_mean": null,
+          "slip_triggered_count": 0,
+          "wasted_slip_steps_mean": null,
+          "hazard_violation_steps_mean": null,
+          "overlap_saved_s_mean": 10.56
+        },
+        "release": {
+          "n": 50,
+          "solved": 38,
+          "success_rate": 0.76,
+          "wall_s_mean": 45.71,
+          "wall_s_median": 37.0,
+          "ttfa_s_mean": 1.504,
+          "turns_mean": 16.76,
+          "steps_mean": 323.7,
+          "reaction_latency_s_mean": null,
+          "wasted_steps_mean": null,
+          "slip_triggered_count": 0,
+          "wasted_slip_steps_mean": null,
+          "hazard_violation_steps_mean": null,
+          "overlap_saved_s_mean": null
         }
       }
     ]

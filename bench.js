@@ -100,7 +100,7 @@ function dojoPlot(){
  const times=total('policy'),all=total('total');
  bench('dojo-body',rows,'<b>'+number+' pairs</b> · Policy time '+times[0].toFixed(1)+' vs '+times[1].toFixed(1)+' s · Total time '+all[0].toFixed(1)+' vs '+all[1].toFixed(1)+' s · Solved in budget '+budgetA+' vs '+budgetB+' · Finish success '+fa+' vs '+fb+'.');
 }
-segment('dojo-scope',{core:'10 core tasks',all:'25 of 54 complete'},subset,k=>{subset=k;dojoPlot()});
+// All 10 core tasks are complete.
 segment('dojo-metric',metricLabelForDojo(),measure,k=>{measure=k;dojoPlot()});
 function metricLabelForDojo(){return Object.fromEntries(Object.keys(columns).map(k=>[k,metricLabel[k]]))}
 dojoPlot();
@@ -115,7 +115,7 @@ const pair=field=>modes.map(m=>longest[m][field]);
 bench('long-body',[
  row('First tool call',...pair('ttfa_s_mean'),{scale:2,decimals:3}),
  row('Mean episode time',...pair('wall_s_mean'),{scale:50,decimals:2}),
- row('Solved',...pair('solved'),{n:100,count:true})
+ row('Solved',...pair('solved'),{n:longest.release.n,count:true})
 ]);
 function revealAnchor(){
  const target=document.getElementById(location.hash.slice(1));

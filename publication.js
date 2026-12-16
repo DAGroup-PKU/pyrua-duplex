@@ -9,7 +9,7 @@ const paper=(()=>{
   const defaults={
     changes:{},extra:[],notes:[],hidden:[],films:[],layout:2,
     authors:all('.authors > *').map(n=>({name:n.firstChild.textContent,url:n.getAttribute('href')||'',corresponding:!!q('sup',n)})),
-    citation:{id:'zhang2026pyruaduplex',year:'2026',note:'Research preview, DAGroup, Peking University',url:'https://ytr-zhang.github.io/pyrua-duplex-preview/'}
+    citation:{id:'zhang2026pyruaduplex',year:'2026',note:'Research preview, DAGroup, Peking University',url:'https://dagroup-pku.github.io/pyrua-duplex/'}
   };
   const initial={...defaults,...seed};
   let state=structuredClone(initial);
