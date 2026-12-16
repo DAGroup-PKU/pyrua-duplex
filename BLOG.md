@@ -2,7 +2,10 @@
 
 Real-time voice control for robots in motion
 
-Yintianrun Zhang · Kewei Zhang · Wenbo Huang · Guodong Lv · Ruiyang Si · Ye Huang · Shukai Gong · Feixiang Ruan · Jiayu Huang · Hao Chen · Yichen Liu · Daquan Zhou
+Yintianrun Zhang · [Kewei Zhang](https://xiwen1.github.io/) · Wenbo Huang · Guodong Lv · [Ruiyang Si](https://ruiyangsi.github.io/) · [Ye Huang](https://yeyeah.life/) · [Shukai Gong](https://gongshukai.github.io/)<br>
+[Feixiang Ruan](https://vme0522.github.io/) · Jiayu Huang · Hao Chen · Yichen Liu · Yufan Deng · [Daquan Zhou](https://zhoudaquan.github.io/homepage.io/index.html)†
+
+† Corresponding author
 
 DAGroup, Peking University · December 2026
 
@@ -191,6 +194,7 @@ If you use the Duplex runtime or its evaluation, please cite this research previ
             Huang, Jiayu and
             Chen, Hao and
             Liu, Yichen and
+            Deng, Yufan and
             Zhou, Daquan},
   year   = {2026},
   note   = {Research preview, DAGroup, Peking University},

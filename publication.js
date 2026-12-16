@@ -7,7 +7,7 @@ const paper=(()=>{
   const seed=JSON.parse(q('#article-state').textContent);
   const key='pyrua-duplex:edition:'+(seed.edition||'2026-12-16-v1');
   const defaults={
-    changes:{},extra:[],notes:[],hidden:[],films:[],layout:2,
+    changes:{},extra:[],notes:[],hidden:[],films:[],layout:3,
     authors:all('.authors > *').map(n=>({name:n.firstChild.textContent,url:n.getAttribute('href')||'',corresponding:!!q('sup',n)})),
     citation:{id:'zhang2026pyruaduplex',year:'2026',note:'Research preview, DAGroup, Peking University',url:'https://dagroup-pku.github.io/pyrua-duplex/'}
   };
@@ -26,6 +26,21 @@ const paper=(()=>{
       }
     }
     state.layout=2;
+  }
+  // Update the previous published byline without replacing a customized author list.
+  if(state.layout===2){
+    const norm=a=>a.name.trim().toLowerCase();
+    const previous=defaults.authors.filter(a=>norm(a)!=='yufan deng');
+    if(state.authors.length===previous.length && state.authors.every((a,i)=>norm(a)===norm(previous[i]))){
+      const added=defaults.authors.find(a=>norm(a)==='yufan deng');
+      if(added)state.authors.splice(state.authors.length-1,0,{...added});
+    }
+    for(const a of state.authors){
+      if(!a.url && ['ye huang','shukai gong'].includes(norm(a))){
+        a.url=defaults.authors.find(b=>norm(a)===norm(b))?.url||'';
+      }
+    }
+    state.layout=3;
   }
   const url=value=>/^https?:\/\/[^\s]+$/i.test(value||'')?value:'';
   const original=new Map(), nodes=new Map();
@@ -72,7 +87,7 @@ const paper=(()=>{
     const perLine=Math.ceil(state.authors.length/2);
     state.authors.forEach((a,i)=>{
       const link=url(a.url),n=document.createElement(link?'a':'span');
-      if(link)n.href=link;
+      if(link){n.href=link;n.target='_blank';n.rel='noopener';}
       n.textContent=a.name;n.dataset.person=i;
       if(a.corresponding){const sup=document.createElement('sup');sup.textContent='†';n.append(sup)}
       if(i===0||i===perLine){

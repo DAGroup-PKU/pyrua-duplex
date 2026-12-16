@@ -47,7 +47,9 @@ h1{display:flex;align-items:center;gap:.3em;font-weight:585;font-size:clamp(48px
 h1 img{width:1.4em;height:auto;flex:none;margin-top:.08em}
 .standfirst{font-family:var(--serif);font-size:clamp(25px,2.95vw,37px);letter-spacing:-.033em;line-height:1.22;margin-top:7px;text-wrap:balance}
 .authors{display:flex;flex-wrap:wrap;column-gap:1.2em;row-gap:7px;margin-top:24px;color:#454b54;font-size:15px;letter-spacing:-.018em;line-height:1.35}
-.authors a:hover{text-decoration:underline}
+.opening .authors a{color:var(--red);text-decoration:underline;text-decoration-color:#a21c3155;text-underline-offset:3px;text-decoration-thickness:1px}
+.opening .authors a:hover,.opening .authors a:focus-visible{text-decoration-color:currentColor}
+@container (min-width:701px) and (max-width:870px){.opening p.authors .author-row{column-gap:12px;font-size:13px}}
 .hero-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:18px;font-size:15px;font-weight:520;letter-spacing:-.015em}.hero-links a{display:inline-flex;align-items:center;gap:7px;color:var(--red);text-decoration:none}.hero-links a:hover{text-decoration:underline;text-underline-offset:4px}.hero-links svg{width:16px;height:16px;flex:none}
 sup{font-size:.7em;color:var(--red);vertical-align:top}
 .prose{max-width:var(--measure);font-size:clamp(18px,1.55vw,20px);letter-spacing:-.018em;line-height:1.66;color:#292e34}
@@ -790,7 +792,7 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
 <div class="meta"><span data-copy="text-0">Research preview</span><span data-copy="text-1">December 2026</span></div>
 <h1><span data-copy="text-2" id="blog-title">PyRUA-Duplex</span> <img alt="" height="56" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBkPSJNMyA0Ny4wIEMzNCA0Ny4wIDQwIDkuMCA2NiA5LjAgUzkxIDI1IDEwOSAyNSIgc3Ryb2tlPSIjYTIxODMwIi8+CjxwYXRoIGQ9Ik0zIDQzLjcgQzM0IDQzLjcgNDAgMTIuMyA2NiAxMi4zIFM5MSAyOCAxMDkgMjgiIHN0cm9rZT0iI2EyMTgzMCIvPgo8cGF0aCBkPSJNMyA0MC40IEMzNCA0MC40IDQwIDE1LjYgNjYgMTUuNiBTOTEgMzEgMTA5IDMxIiBzdHJva2U9IiNhMjE4MzAiLz4KPHBhdGggZD0iTTMgMzcuMSBDMzQgMzcuMSA0MCAxOC45IDY2IDE4LjkgUzkxIDM0IDEwOSAzNCIgc3Ryb2tlPSIjYTIxODMwIi8+CjxwYXRoIGQ9Ik0zIDMzLjggQzM0IDMzLjggNDAgMjIuMiA2NiAyMi4yIFM5MSAzNyAxMDkgMzciIHN0cm9rZT0iI2EyMTgzMCIvPgo8cGF0aCBkPSJNMyAxMi4wIEMzMSAxMi4wIDQxIDUxLjAgNjUgNTEuMCBTOTEgMjcgMTA5IDI3IiBzdHJva2U9IiMzMjRhNjYiLz4KPHBhdGggZD0iTTMgMTUuMyBDMzEgMTUuMyA0MSA0Ny43IDY1IDQ3LjcgUzkxIDI0IDEwOSAyNCIgc3Ryb2tlPSIjMzI0YTY2Ii8+CjxwYXRoIGQ9Ik0zIDE4LjYgQzMxIDE4LjYgNDEgNDQuNCA2NSA0NC40IFM5MSAyMSAxMDkgMjEiIHN0cm9rZT0iIzMyNGE2NiIvPgo8cGF0aCBkPSJNMyAyMS45IEMzMSAyMS45IDQxIDQxLjEgNjUgNDEuMSBTOTEgMTggMTA5IDE4IiBzdHJva2U9IiMzMjRhNjYiLz4KPC9zdmc+" width="102"/></h1>
 <p class="standfirst" data-copy="text-3">Real-time voice control for robots in motion</p>
-<p class="authors"><span>Yintianrun Zhang</span><a href="https://xiwen1.github.io/">Kewei Zhang</a><span>Wenbo Huang</span><span>Guodong Lv</span><a href="https://ruiyangsi.github.io/">Ruiyang Si</a><span>Ye Huang</span><span>Shukai Gong</span><a href="https://vme0522.github.io/">Feixiang Ruan</a><span>Jiayu Huang</span><span>Hao Chen</span><span>Yichen Liu</span><a href="https://zhoudaquan.github.io/homepage.io/index.html">Daquan Zhou<sup>†</sup></a></p>
+<p class="authors"><span>Yintianrun Zhang</span><a href="https://xiwen1.github.io/" rel="noopener" target="_blank">Kewei Zhang</a><span>Wenbo Huang</span><span>Guodong Lv</span><a href="https://ruiyangsi.github.io/" rel="noopener" target="_blank">Ruiyang Si</a><a href="https://yeyeah.life/" rel="noopener" target="_blank">Ye Huang</a><a href="https://gongshukai.github.io/" rel="noopener" target="_blank">Shukai Gong</a><a href="https://vme0522.github.io/" rel="noopener" target="_blank">Feixiang Ruan</a><span>Jiayu Huang</span><span>Hao Chen</span><span>Yichen Liu</span><span>Yufan Deng</span><a href="https://zhoudaquan.github.io/homepage.io/index.html" rel="noopener" target="_blank">Daquan Zhou<sup>†</sup></a></p>
 <div class="hero-links"><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Code on GitHub</span></a></div>
 </header>
 <section class="wide" id="real" hidden aria-label="Real robot demonstrations">
@@ -1009,6 +1011,7 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
             Huang, Jiayu and
             Chen, Hao and
             Liu, Yichen and
+            Deng, Yufan and
             Zhou, Daquan},
   year   = {2026},
   note   = {Research preview, DAGroup, Peking University},
@@ -2677,7 +2680,7 @@ const paper=(()=>{
   const seed=JSON.parse(q('#article-state').textContent);
   const key='pyrua-duplex:edition:'+(seed.edition||'2026-12-16-v1');
   const defaults={
-    changes:{},extra:[],notes:[],hidden:[],films:[],layout:2,
+    changes:{},extra:[],notes:[],hidden:[],films:[],layout:3,
     authors:all('.authors > *').map(n=>({name:n.firstChild.textContent,url:n.getAttribute('href')||'',corresponding:!!q('sup',n)})),
     citation:{id:'zhang2026pyruaduplex',year:'2026',note:'Research preview, DAGroup, Peking University',url:'https://dagroup-pku.github.io/pyrua-duplex/'}
   };
@@ -2696,6 +2699,21 @@ const paper=(()=>{
       }
     }
     state.layout=2;
+  }
+  // Update the previous published byline without replacing a customized author list.
+  if(state.layout===2){
+    const norm=a=>a.name.trim().toLowerCase();
+    const previous=defaults.authors.filter(a=>norm(a)!=='yufan deng');
+    if(state.authors.length===previous.length && state.authors.every((a,i)=>norm(a)===norm(previous[i]))){
+      const added=defaults.authors.find(a=>norm(a)==='yufan deng');
+      if(added)state.authors.splice(state.authors.length-1,0,{...added});
+    }
+    for(const a of state.authors){
+      if(!a.url && ['ye huang','shukai gong'].includes(norm(a))){
+        a.url=defaults.authors.find(b=>norm(a)===norm(b))?.url||'';
+      }
+    }
+    state.layout=3;
   }
   const url=value=>/^https?:\/\/[^\s]+$/i.test(value||'')?value:'';
   const original=new Map(), nodes=new Map();
@@ -2742,7 +2760,7 @@ const paper=(()=>{
     const perLine=Math.ceil(state.authors.length/2);
     state.authors.forEach((a,i)=>{
       const link=url(a.url),n=document.createElement(link?'a':'span');
-      if(link)n.href=link;
+      if(link){n.href=link;n.target='_blank';n.rel='noopener';}
       n.textContent=a.name;n.dataset.person=i;
       if(a.corresponding){const sup=document.createElement('sup');sup.textContent='†';n.append(sup)}
       if(i===0||i===perLine){
