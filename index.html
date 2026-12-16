@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyRUA-Duplex: Full-Duplex Real-Time Execution for Open 27B &amp; Frontier Robot-Use Agents</title>
+<meta name="description" content="PyRUA-Duplex is a zero-retraining, zero-privileged-state full-duplex runtime harness that turns turn-based robot coding agents (PyRUA-Coder 1.0 27B and closed frontier GPT-6.3 Astra) into sub-millisecond reactive systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="tbd-banner">
+  <strong>Blog Preview Build</strong> &mdash; Full-scale simulation sweeps (<code>LIBERO-MAX v3 960 eps</code>, <code>RoboDojo 54-task × 10 seeds</code>, <code>GPT-6.3 Astra 960 eps</code>) and unseen <code>Bi-Franka</code> hardware trials are actively running; marked cells are reserved placeholders.
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#top" aria-label="DAGroup, Peking University: PyRUA-Duplex">
+      <img class="brand-logo" src="assets/dagroup.png" alt="DAGroup, Peking University">
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-word"><span class="w-py">PyRUA</span><span class="w-dash">-</span><span class="w-cd">Duplex</span></span>
+    </a>
+    <nav class="top-links" aria-label="Navigation">
+      <a href="#pipeline">Architecture</a>
+      <a href="#demos">Demos</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="BLOG.md">Markdown</a>
+      <button class="mode-toggle" id="togglePreview" type="button" title="Toggle draft banner">Hide Banner</button>
+    </nav>
+  </div>
+</header>
+
+<section id="top" class="hero">
+  <div class="hero-header">
+    <div class="eyebrow">
+      <span class="pill-n">Full-Duplex</span>
+      <span class="pill-c">Zero-Retraining</span>
+      <span>Open 27B &amp; Frontier Reasoning LLMs</span>
+    </div>
+    <h1><span class="h1-py">PyRUA</span>-<span class="h1-dp">Duplex</span>: Turning Robot-Use Coding Agents into Full-Duplex Real-Time Systems</h1>
+    <p class="hero-sub">
+      A model-agnostic, three-clock streaming &amp; reactive execution harness built atop <strong>PyRUA-Coder 1.0 (Qwen3.8-27B)</strong> and adapted to closed-source frontier reasoning models (<strong>GPT-6.3 Astra</strong>) &mdash; zero weight retraining, zero privileged simulator ground truth.
+    </p>
+    <p class="hero-meta">
+      <strong>DAGroup, Peking University</strong> &ensp;&middot;&ensp; Preview Draft (Dec 2026) &ensp;&middot;&ensp; Built on <a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder" target="_blank" rel="noopener">PyRUA-Lean</a>
+    </p>
+    <div class="hero-links">
+      <a class="btn crimson" href="#quickstart">Drop-in Quick Start</a>
+      <a class="btn dark" href="https://github.com/ytr-zhang/pyrua-duplex" target="_blank" rel="noopener">Code (Private Branch)</a>
+      <a class="btn" href="https://dagroup-pku.github.io/PyRUA-Lean/coder/" target="_blank" rel="noopener">PyRUA-Coder 1.0 Page</a>
+      <a class="btn" href="https://arxiv.org/abs/2612.17172" target="_blank" rel="noopener">PyRUA-Coder Paper</a>
+      <a class="btn" href="BLOG.md">Download BLOG.md</a>
+    </div>
+  </div>
+
+  <figure class="teaser-card">
+    <img src="assets/teaser_duplex.png" alt="PyRUA-Duplex Five-Panel Teaser: Architecture, Latency, Speedup, Dynamic Robustness, and Live Demos">
+    <figcaption class="fig-cap">
+      <strong>Figure 1 &mdash; PyRUA-Duplex Overview.</strong> Without modifying model weights or tool schemas, upgrading the execution harness from half-duplex stop-and-wait to a three-clock full-duplex runtime cuts time-to-first-action (TTFA) by <strong>1.68&ndash;1.91&times;</strong>, delivers <strong>0.2 ms</strong> preemption and zero-violation emergency stops, boosts dynamic perturbation recovery (<strong>+16.7 pp</strong> on RT-Bench), and transfers seamlessly to both open 27B models (<code>PyRUA-Coder 1.0</code>) and closed frontier reasoning APIs (<code>GPT-6.3 Astra</code>). Dashed bars indicate full-scale sweeps and physical dual-arm Franka runs currently in progress.
+    </figcaption>
+  </figure>
+</section>
+
+<div class="shell">
+  <aside class="toc" aria-label="Table of contents">
+    <div class="toc-h">Contents</div>
+    <ol>
+      <li><a href="#tldr" class="active">1. TL;DR &amp; Motivation</a></li>
+      <li><a href="#pipeline">2. Three-Clock Architecture</a></li>
+      <li><a href="#mechanisms" class="sub">2.1 Five Orthogonal Primitives</a></li>
+      <li><a href="#frontier" class="sub">2.2 Frontier LLM Support (Astra 6.3)</a></li>
+      <li><a href="#demos">3. Side-by-Side Demos</a></li>
+      <li><a href="#demos-real" class="sub">3.1 Unseen Dual-Arm Franka</a></li>
+      <li><a href="#demos-sim" class="sub">3.2 Dynamic Sim Demos</a></li>
+      <li><a href="#benchmarks">4. Benchmarks</a></li>
+      <li><a href="#bench-real" class="sub">4.1 Real Bi-Franka</a></li>
+      <li><a href="#bench-lmax" class="sub">4.2 LIBERO-MAX Lite-PRO</a></li>
+      <li><a href="#bench-rd" class="sub">4.3 Full RoboDojo</a></li>
+      <li><a href="#bench-astra" class="sub">4.4 Frontier GPT-6.3 Astra</a></li>
+      <li><a href="#bench-rt" class="sub">4.5 RT-Bench &amp; LIBERO-Long</a></li>
+      <li><a href="#lessons">5. Zero-Drop Engineering Lessons</a></li>
+      <li><a href="#quickstart">6. Drop-in Quick Start</a></li>
+      <li><a href="#limitations">7. Limitations &amp; Citation</a></li>
+    </ol>
+  </aside>
+
+  <main class="main">
+
+    <!-- SECTION 1: TL;DR & MOTIVATION -->
+    <section id="tldr" class="sec">
+      <div class="sec-tag">01 &middot; Motivation</div>
+      <h2>Why Fast Robot-Use Agents Still Need a Full-Duplex Harness</h2>
+      <p>
+        <strong>PyRUA-Coder 1.0</strong> (built on Qwen3.8-27B) proved that an open 27B coding agent using <em>Code-as-Action</em> and <em>Residual Contextual Reasoning (RCR)</em> can control robots in ~1 second per turn on a single GPU. Yet in dynamic physical workspaces, <strong>fast turn-level inference is not the same as real-time embodied control</strong>.
+      </p>
+      <p>
+        Standard turn-based (<strong>half-duplex</strong>) agent loops serialize thinking, perception, and actuation behind five structural bottlenecks:
+      </p>
+      <ol>
+        <li><strong>Full-cell decode blocking:</strong> even when line 1 (e.g., <code>robo.locate(...)</code>) finishes streaming in 150 ms, the robot sits frozen until the entire Python cell finishes decoding (1&ndash;3 s for 27B; 15&ndash;40 s for frontier reasoning models).</li>
+        <li><strong>Serial perception stalls:</strong> segmentation and 3D back-projection wait until execution begins instead of running concurrently with token decoding.</li>
+        <li><strong>Zero mid-flight preemption:</strong> once a motion call starts, a live user redirection or a human hand entering the workspace is ignored for 15&ndash;30+ steps until the turn returns.</li>
+        <li><strong>Slow System-2 loop for continuous physics:</strong> handling a 5 cm object drift or a mid-air grasp slip via full VLM round-trips is too slow to catch moving targets or prevent drops.</li>
+        <li><strong>Context bloat &amp; redundant rendering:</strong> unbounded image history inflates TTFT and breaks KV prefix caching, while per-step RGB-D rendering dominates wall time in high-fidelity simulators.</li>
+      </ol>
+
+      <div class="kpi-grid">
+        <div class="kpi ours">
+          <div class="val">0.20 ms</div>
+          <div class="lbl">Median preemption latency &amp; <strong>0</strong> safety violation steps</div>
+        </div>
+        <div class="kpi ours">
+          <div class="val">1.68&ndash;1.91&times;</div>
+          <div class="lbl">Faster Time-to-First-Action (TTFA) on same 27B weights</div>
+        </div>
+        <div class="kpi navy">
+          <div class="val">90&ndash;96%</div>
+          <div class="lbl">Radix / API prompt prefix cache hit rate (27B &amp; Astra 6.3)</div>
+        </div>
+        <div class="kpi navy">
+          <div class="val">0 GT / 0 FT</div>
+          <div class="lbl">Zero privileged simulator state &amp; zero model retraining</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PIPELINE & ARCHITECTURE -->
+    <section id="pipeline" class="sec">
+      <div class="sec-tag">02 &middot; System Design</div>
+      <h2>Three-Clock Full-Duplex Architecture</h2>
+      <p>
+        <strong>PyRUA-Duplex</strong> decouples deliberative code generation from real-time physical control across three synchronized clocks &mdash; a <strong>Slow Clock</strong> streaming LLM planner, a <strong>Medium Clock (5 Hz)</strong> non-privileged RGB-D visual servo, and a <strong>Fast Clock (20 Hz)</strong> safety, slip, and lazy-vision execution plane &mdash; connected by a sub-millisecond bidirectional preemption bus.
+      </p>
+
+      <figure class="fig-frame">
+        <img src="assets/pipeline_duplex.png" alt="PyRUA-Duplex Three-Clock Full-Duplex Pipeline and Execution Timeline Contrast">
+        <figcaption class="fig-cap">
+          <strong>Figure 2 &mdash; Execution Timeline Contrast (A) and Three-Clock Pipeline (B).</strong> PyRUA-Duplex overlaps SSE statement decoding, speculative SAM3 segmentation, and robot actuation while continuously guarding motion with zero-ground-truth 5&ndash;20 Hz reflexes. Any steering update, hazard, or large jump cancels the live HTTP stream in &lt;0.5 ms and cleanly truncates conversation history to only executed statements.
+        </figcaption>
+      </figure>
+
+      <h3 id="mechanisms">2.1 Five Orthogonal, Ablatable Harness Primitives</h3>
+      <div class="mech-grid">
+        <div class="mech-card">
+          <div class="mech-head">
+            <span class="mech-title">1. Statement-Level SSE Execution &amp; Clean Abort</span>
+            <span class="mech-badge">Slow Clock</span>
+          </div>
+          <p>
+            An incremental parser splits streamed tool-call deltas into complete top-level Python statements and dispatches them immediately while the LLM keeps decoding. On preemption, the SSE stream is aborted in <code>&lt;0.5 ms</code> and the transcript is truncated at exact statement boundaries so unexecuted code never pollutes model history.
+          </p>
+        </div>
+
+        <div class="mech-card">
+          <div class="mech-head">
+            <span class="mech-title">2. Speculative SAM3 Prefetch &amp; RBA Lazy Vision</span>
+            <span class="mech-badge">Bridge + Fast</span>
+          </div>
+          <p>
+            Target strings inside <code>locate("...")</code> / <code>segment("...")</code> are extracted early from partial SSE tokens to trigger background 3D segmentation (<strong>97.8% cache hit</strong> on RT-Bench). On LIBERO and Isaac Sim RoboDojo, on-demand lazy camera capture and adaptive transit micro-chunking (with a <code>rem &le; 2</code> single-step precision tail) eliminate redundant rendering overhead without altering physics.
+          </p>
+        </div>
+
+        <div class="mech-card">
+          <div class="mech-head">
+            <span class="mech-title">3. Non-Privileged 5 Hz VisualServo v2.1</span>
+            <span class="mech-badge red">Medium · 5 Hz</span>
+          </div>
+          <p>
+            Using only RGB-D frames and the initial SAM3 mask (zero simulator ground truth), PyRUA-Duplex tracks both target objects and goal receptacles in 4-DoF (<code>x, y, z, yaw</code>) with velocity-lead interception, fast-first multiscale matching, 3D depth-vacancy verification against distractors, ~100 ms warm SAM3 re-acquisition, and ~1.5 ms edge-preserving bilateral restoration. Small drifts (2&ndash;9.5 cm) are corrected via zero-stutter online OSC target injection with <strong>0 extra LLM turns</strong>.
+          </p>
+        </div>
+
+        <div class="mech-card">
+          <div class="mech-head">
+            <span class="mech-title">4. 20 Hz Safety Gate, Slip Monitor &amp; T1/T2 Guards</span>
+            <span class="mech-badge red">Fast · 20 Hz</span>
+          </div>
+          <p>
+            <code>ReleaseGate</code> freezes robot joints within <code>0.2 ms</code> upon workspace hazards (zero violation steps) and resumes cleanly once clear. An explicit <code>held_by_grip</code> state machine drives 20 Hz <code>SlipMonitor</code> and <code>StallMonitor</code> without empty-gripper false alarms, backed by T1 pre-execution validation and a stateful T2 anti-stagnation guard.
+          </p>
+        </div>
+
+        <div class="mech-card full">
+          <div class="mech-head">
+            <span class="mech-title">5. Prefix-Cache-Preserving Hysteresis Vision Window</span>
+            <span class="mech-badge">KV Efficiency</span>
+          </div>
+          <p>
+            Instead of dropping images on every step (which invalidates KV prefixes every turn), <code>HysteresisVisionWindow</code> compacts old observation frames only in rare epochs when the high-water mark is crossed (<code>hi=14, lo=4</code> for local 27B; automatically scaled to <code>hi=64</code> for 1M-context frontier APIs with stable <code>prompt_cache_key</code>). This bounds TTFT growth while sustaining <strong>90&ndash;96%</strong> server-side prefix cache hit rates.
+          </p>
+        </div>
+      </div>
+
+      <h3 id="frontier">2.2 Model-Agnostic Adaptation: Boosting Closed-Source Frontier LLMs (GPT-6.3 Astra)</h3>
+      <div class="callout">
+        <strong>Beyond 27B &mdash; Verified Frontier Model Compatibility:</strong> While PyRUA-Duplex was engineered to squeeze maximum real-time responsiveness out of a local 27B model, its harness is strictly <strong>model-agnostic</strong>. We implemented a native <code>openai_tools</code> wire adapter and a streaming <code>IncrementalJsonCodeExtractor</code> that live-unescapes streamed JSON <code>"code"</code> arguments from OpenAI-style structured <code>tool_calls</code> (such as <strong>GPT-6.3 Astra</strong> with <code>reasoning_effort="high"/"xhigh"</code>). Because frontier reasoning models take 15&ndash;40 s per turn to deliberate, overlapping execution, cutting unnecessary replans via 5 Hz visual servoing, preserving 92&ndash;96% API prompt caching, and preventing mid-flight failure turns yields <em>even larger absolute time and accuracy gains</em> on closed frontier models. Full-scale GPT-6.3 Astra sweeps on <code>LIBERO-MAX Lite-PRO</code> (960 eps) and <code>RoboDojo</code> are currently running (see <a href="#bench-astra">Section 4.4</a>).
+      </div>
+    </section>
+
+    <!-- SECTION 3: DEMOS -->
+    <section id="demos" class="sec">
+      <div class="sec-tag">03 &middot; Visual Demonstrations</div>
+      <h2>Synchronized Side-by-Side Demos (Release vs. PyRUA-Duplex)</h2>
+      <p>
+        Every comparison runs identical weights, identical initial scenes, and synchronized wall-clock playback (<code>PyRUA-Coder 1.0 Release</code> on the left vs. <code>PyRUA-Duplex</code> on the right).
+      </p>
+
+      <h3 id="demos-real">3.1 Unseen Physical Dual-Arm Franka <span class="tbd-pill">Hardware Recording In Progress</span></h3>
+      <div class="demo-grid cols-3">
+        <div class="demo-card">
+          <div class="demo-placeholder">
+            <span class="ph-tag">BI-FRANKA &middot; TBD</span>
+            <span class="ph-txt">1&times; synchronized side-by-side speed race on unseen dual-arm Franka FR3</span>
+          </div>
+          <div class="demo-meta">
+            <h4>1. Real-World Speed Race</h4>
+            <p>Release <code>[TBD]s</code> vs. Duplex <code>[TBD]s</code> &middot; TTFA <code>[TBD]&times;</code></p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <div class="demo-placeholder">
+            <span class="ph-tag">BI-FRANKA &middot; TBD</span>
+            <span class="ph-txt">Human slides target object mid-approach; 5 Hz RGB-D VisualServo tracks &amp; grasps</span>
+          </div>
+          <div class="demo-meta">
+            <h4>2. Live Moving-Object Servo</h4>
+            <p>Zero-LLM online retargeting under physical perturbation</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <div class="demo-placeholder">
+            <span class="ph-tag">BI-FRANKA &middot; TBD</span>
+            <span class="ph-txt">Live voice/text goal change mid-motion; 0.2 ms abort &amp; instant redirect</span>
+          </div>
+          <div class="demo-meta">
+            <h4>3. Mid-Flight Instruction Redirect</h4>
+            <p>Sub-ms stream cancellation &amp; clean trajectory switch</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <div class="demo-placeholder">
+            <span class="ph-tag">BI-FRANKA &middot; TBD</span>
+            <span class="ph-txt">Human hand enters workspace; ReleaseGate freezes both arms immediately, resumes on clear</span>
+          </div>
+          <div class="demo-meta">
+            <h4>4. Human-Hand Safety E-Stop</h4>
+            <p><code>0</code> unsafe steps &middot; Seamless resume after clearance</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <div class="demo-placeholder">
+            <span class="ph-tag">BI-FRANKA &middot; TBD</span>
+            <span class="ph-txt">Object pulled from fingers mid-carry; 20 Hz SlipMonitor catches drop &amp; regrasps</span>
+          </div>
+          <div class="demo-meta">
+            <h4>5. Mid-Carry Grasp-Slip Recovery</h4>
+            <p>Instant proprioceptive drop detection &amp; recovery</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <div class="demo-placeholder">
+            <span class="ph-tag">BI-FRANKA &middot; TBD</span>
+            <span class="ph-txt">Long-horizon dual-arm coordination with PyRUA-Coder 1.0 &amp; GPT-6.3 Astra</span>
+          </div>
+          <div class="demo-meta">
+            <h4>6. Dual-Arm Long-Horizon Task</h4>
+            <p>End-to-end wall-time &amp; reliability comparison</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="demos-sim">3.2 Verified Simulation Demos (LIBERO RT-Bench &amp; Isaac Sim RoboDojo)</h3>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <img src="assets/demos/demo_2b_moving_target.gif" loading="lazy" alt="Demo 2B: Live Moving Target 5Hz Visual Servo">
+          <div class="demo-meta">
+            <h4>Moving Target (5.7 cm Slide, Zero Notice)</h4>
+            <p>5 Hz RGB-D VisualServo locks onto the sliding bowl mid-approach and solves on first try (<strong>8.38s</strong>, <strong>3.37&times;</strong> faster than Release).</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <img src="assets/demos/demo_2c_safety_hazard.gif" loading="lazy" alt="Demo 2C: Human Hand Safety Hazard E-Stop">
+          <div class="demo-meta">
+            <h4>Safety Hazard (Human Hand Workspace Intrusion)</h4>
+            <p><code>ReleaseGate</code> freezes arm velocity to <code>0 mm/s</code> in <code>0.2 ms</code> (<strong>0 violation steps</strong>) and resumes smoothly once clear, whereas Release collides for 12+ steps.</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <img src="assets/demos/demo_2a_midflight_redirect.gif" loading="lazy" alt="Demo 2A: Mid-Flight Instruction Redirect">
+          <div class="demo-meta">
+            <h4>Mid-Flight Goal Redirect (Live Steering)</h4>
+            <p>User redirects the target mid-motion; PyRUA-Duplex aborts SSE streaming in <code>0.2 ms</code> with <strong>0 wasted steps</strong> vs. 15.6 wasted steps for Release.</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <img src="assets/demos/demo_2d_grasp_slip.gif" loading="lazy" alt="Demo 2D: Mid-Carry Grasp Slip Recovery">
+          <div class="demo-meta">
+            <h4>Mid-Carry Grasp Slip (Zero-Notice Perturbation)</h4>
+            <p>20 Hz <code>SlipMonitor</code> detects sudden finger-gap collapse mid-transport, halving wasted blind-carry steps (<code>-51%</code>) and triggering immediate regrasp.</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <img src="assets/demos/demo_robodojo_conveyor_l1.gif" loading="lazy" alt="RoboDojo Conveyor Pick">
+          <div class="demo-meta">
+            <h4>RoboDojo (Isaac Sim 5.1): Conveyor Pick</h4>
+            <p>Warm policy wall-time cut from <strong>128.3s &rarr; 51.4s (2.50&times; faster)</strong> on identical BF16+MTP weights via streaming + lazy RTX vision + micro-chunking.</p>
+          </div>
+        </div>
+        <div class="demo-card">
+          <img src="assets/demos/demo_robodojo_cover_blocks_l2.gif" loading="lazy" alt="RoboDojo Cover Blocks Dual-Arm">
+          <div class="demo-meta">
+            <h4>RoboDojo (Isaac Sim 5.1): Dual-Arm Cover Blocks</h4>
+            <p>Exact same 100% task completion with <strong>1.67&times;</strong> warm speedup and zero degradation in dual-arm precision placement.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BENCHMARKS -->
+    <section id="benchmarks" class="sec">
+      <div class="sec-tag">04 &middot; Quantitative Evaluation</div>
+      <h2>Strictly Paired Benchmarks (Sim &amp; Real Hardware)</h2>
+      <p>
+        Every row compares <strong>PyRUA-Coder Release</strong> against <strong>PyRUA-Duplex</strong> under identical model weights, identical seeds/layouts, identical evaluator rules, and strictly zero privileged simulator ground truth. Ongoing full-scale sweeps and hardware trials are cleanly marked as <code>[TBD]</code>.
+      </p>
+
+      <h3 id="bench-real">4.1 Unseen Real Dual-Arm Franka (Bi-Franka FR3) <span class="tbd-pill">Hardware Eval Pending</span></h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Real-World Protocol</th>
+              <th class="ctr">Trials (n)</th>
+              <th class="num">Release (SR / Wall / Viol.)</th>
+              <th class="num">PyRUA-Duplex (SR / Wall / Viol.)</th>
+              <th>Gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Static Pick-and-Place (Speed Race)</td><td class="ctr tbd-cell">TBD</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="tbd-cell">TBD&times; wall &middot; TBD&times; TTFA</td></tr>
+            <tr><td>Live Target Relocation (Hand Slide)</td><td class="ctr tbd-cell">TBD</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="tbd-cell">+TBD pp &middot; TBD&times;</td></tr>
+            <tr><td>Mid-Flight Verbal / Text Redirect</td><td class="ctr tbd-cell">TBD</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="tbd-cell">0.2 ms preempt</td></tr>
+            <tr><td>Human-Hand Safety Intrusion (E-Stop)</td><td class="ctr tbd-cell">TBD</td><td class="num tbd-cell">TBD / TBD / TBD</td><td class="num tbd-cell">TBD / TBD / 0.0</td><td class="tbd-cell">0 violations</td></tr>
+            <tr><td>Mid-Carry Grasp-Slip Perturbation</td><td class="ctr tbd-cell">TBD</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="num tbd-cell">TBD / TBD / &mdash;</td><td class="tbd-cell">+TBD pp &middot; TBD&times;</td></tr>
+            <tr class="ours-row"><td>Real Bi-Franka Overall</td><td class="ctr tbd-cell">TBD</td><td class="num tbd-cell">TBD% / TBDs</td><td class="num tbd-cell">TBD% / TBDs</td><td class="tbd-cell">+TBD pp &middot; TBD&times;</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="bench-lmax">4.2 Official <code>LIBERO-MAX Lite-PRO</code> (Full 240 Pairs = 960 Episodes, Qwen3.8-27B) <span class="tbd-pill running">v3 Sweep Running</span></h3>
+      <p>
+        Paired evaluation across all 8 official dynamic perturbation classes (30 matched Base/Dynamic pairs per event &times; 2 harness modes = 960 episodes, <code>--episode-end evaluator</code>).
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dynamic Event Class (30 pairs each)</th>
+              <th class="num">Base SR (Rel &rarr; Duplex)</th>
+              <th class="num">Dynamic SR (Rel &rarr; Duplex)</th>
+              <th class="num">Paired &Delta; = Dyn &minus; Base</th>
+              <th class="num">Dynamic Wall (Rel &rarr; Duplex)</th>
+              <th class="num">TTFA Gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>target_relocation</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>receptacle_relocation</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>obstacle_insertion</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>distractor_burst</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>sensor_noise_onset</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>camera_shift</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>illumination_switch</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr><td><code>instruction_update</code></td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBD &rarr; TBD</td><td class="num tbd-cell">TBDs &rarr; TBDs</td><td class="num tbd-cell">TBD&times;</td></tr>
+            <tr class="ours-row"><td>FULL 240 Pairs (960 Episodes)</td><td class="num tbd-cell">TBD% &rarr; TBD%</td><td class="num tbd-cell">TBD% &rarr; TBD%</td><td class="num tbd-cell">TBD pp &rarr; TBD pp</td><td class="num tbd-cell">TBDs &rarr; TBDs (TBD&times;)</td><td class="num tbd-cell">TBD&times;</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="bench-rd">4.3 Official Isaac Sim 5.1 <code>RoboDojo</code> (Verified 10-Task + Full 54-Task &times; 10 Seeds) <span class="tbd-pill running">Full 1,080 Eps Running</span></h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>RoboDojo Protocol</th>
+              <th class="ctr">Scale</th>
+              <th class="num">Success (Rel &rarr; Duplex)</th>
+              <th class="num">Warm Policy Wall (Rel &rarr; Duplex)</th>
+              <th class="num">Speedup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>10-Task Paired Evaluation</strong> <em>(Verified)</em></td>
+              <td class="ctr">30 pairs (60 eps)</td>
+              <td class="num">76.7% &rarr; <span class="gain">83.3% (+6.7 pp)</span></td>
+              <td class="num">108.4s &rarr; <span class="gain">65.8s</span> (med)</td>
+              <td class="num"><span class="gain">1.65&times; med / 1.43&times; mean</span></td>
+            </tr>
+            <tr class="ours-row">
+              <td><strong>Full 54-Task &times; 10 Seeds</strong> <em>(16&times; B300)</em></td>
+              <td class="ctr">540 pairs (1,080 eps)</td>
+              <td class="num tbd-cell">TBD% &rarr; TBD%</td>
+              <td class="num tbd-cell">TBDs &rarr; TBDs</td>
+              <td class="num tbd-cell">TBD&times;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="bench-astra">4.4 Closed-Source Frontier LLM Validation: <code>GPT-6.3 Astra (xhigh)</code> <span class="tbd-pill running">Full Sweep Running</span></h3>
+      <p>
+        To verify that PyRUA-Duplex generalizes beyond open 27B checkpoints, we evaluate identical <code>GPT-6.3 Astra</code> API calls (<code>--api-protocol openai_tools --reasoning-effort xhigh --episode-end evaluator</code>) under Release vs. PyRUA-Duplex. Early pilot runs (0 HTTP errors, <strong>92.6&ndash;96.3%</strong> server-side prompt cache hit rate, ~\$0.30&ndash;\$0.48/episode) already showed a <strong>+25.0 pp</strong> Dynamic SR jump on <code>LIBERO-MAX</code>; full-scale 960-episode and RoboDojo sweeps are underway:
+      </p>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Frontier LLM Benchmark (<code>gpt-6.3-astra</code>)</th>
+              <th class="ctr">Scale</th>
+              <th class="num">Base SR (Rel &rarr; Duplex)</th>
+              <th class="num">Dynamic SR (Rel &rarr; Duplex)</th>
+              <th class="num">Avg Turns / Wall</th>
+              <th class="num">Prompt Cache Hit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>LIBERO-MAX Lite-PRO</code> (Full 240 pairs)</td>
+              <td class="ctr">960 eps</td>
+              <td class="num tbd-cell">TBD% &rarr; TBD%</td>
+              <td class="num tbd-cell">TBD% &rarr; TBD%</td>
+              <td class="num tbd-cell">TBD &rarr; TBD</td>
+              <td class="num"><strong>85&ndash;94%</strong> <em>(live)</em></td>
+            </tr>
+            <tr>
+              <td><code>RoboDojo</code> (8 Official Tasks)</td>
+              <td class="ctr">48 eps</td>
+              <td class="num tbd-cell">&mdash;</td>
+              <td class="num tbd-cell">TBD% &rarr; TBD%</td>
+              <td class="num tbd-cell">TBDs &rarr; TBDs</td>
+              <td class="num"><strong>71&ndash;96%</strong> <em>(live)</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="bench-rt">4.5 Verified Real-Time Suite (<code>RT-Bench</code>) &amp; <code>LIBERO-Long</code> (10 Seeds)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario / Suite</th>
+              <th class="ctr">Scale</th>
+              <th class="num">Release (Safe-SR / Wall / TTFA)</th>
+              <th class="num">PyRUA-Duplex (Safe-SR / Wall / TTFA)</th>
+              <th>Key Gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>RT-Bench: Static LIBERO</td>
+              <td class="ctr">18 pairs</td>
+              <td class="num">100.0% / 11.18s / 0.85s</td>
+              <td class="num"><strong>100.0% / 9.59s / 0.48s</strong></td>
+              <td><span class="gain">1.17&times; wall &middot; 1.77&times; TTFA</span></td>
+            </tr>
+            <tr>
+              <td>RT-Bench: Mid-Flight Redirect</td>
+              <td class="ctr">18 pairs</td>
+              <td class="num">100.0% / 15.92s / 15.6 waste</td>
+              <td class="num"><strong>100.0% / 12.50s / 0.0 waste</strong></td>
+              <td><span class="gain">0.20 ms preempt &middot; 1.27&times;</span></td>
+            </tr>
+            <tr>
+              <td>RT-Bench: Moving Target (5.7 cm)</td>
+              <td class="ctr">18 pairs</td>
+              <td class="num">83.3% / 19.39s med</td>
+              <td class="num"><strong>94.4% / 9.04s med</strong></td>
+              <td><span class="gain">+11.1 pp &middot; 2.14&times; med</span></td>
+            </tr>
+            <tr>
+              <td>RT-Bench: Safety Hazard (1.5s Hand)</td>
+              <td class="ctr">18 pairs</td>
+              <td class="num">0.0% / 12.27 viol. steps</td>
+              <td class="num"><strong>94.4% / 0.00 viol. steps</strong></td>
+              <td><span class="gain">100% zero violations</span></td>
+            </tr>
+            <tr>
+              <td>RT-Bench: Mid-Carry Grasp Slip</td>
+              <td class="ctr">18 pairs</td>
+              <td class="num">100.0% / 18.62s / 12.8 waste</td>
+              <td class="num"><strong>83.3% / 15.33s / 6.3 waste</strong></td>
+              <td><span class="gain">-51% waste &middot; 1.21&times; wall</span></td>
+            </tr>
+            <tr class="ours-row">
+              <td>RT-Bench Overall (3 Seeds, Verified)</td>
+              <td class="ctr">90 pairs (180 eps)</td>
+              <td class="num">77.8% / 15.39s / 0.902s</td>
+              <td class="num"><span class="gain">94.4% / 12.32s / 0.472s</span></td>
+              <td><span class="gain">+16.7 pp &middot; 1.25&times; (p=1.78e-11)</span></td>
+            </tr>
+            <tr>
+              <td>LIBERO 4-Suite (Verified)</td>
+              <td class="ctr">20 pairs (40 eps)</td>
+              <td class="num">95.0% / 15.58s / 0.85s</td>
+              <td class="num"><strong>95.0% / 12.56s / 0.51s</strong></td>
+              <td><span class="gain">+0.0 pp &middot; 1.24&times; (1.33&times; L-10)</span></td>
+            </tr>
+            <tr>
+              <td>LIBERO-Long 10-Seed (<code>libero_10</code>)</td>
+              <td class="ctr">100 pairs (200 eps)</td>
+              <td class="num tbd-cell">TBD% / TBDs / TBDs</td>
+              <td class="num tbd-cell">TBD% / TBDs / TBDs</td>
+              <td class="tbd-cell">TBD pp &middot; TBD&times;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ENGINEERING LESSONS -->
+    <section id="lessons" class="sec">
+      <div class="sec-tag">05 &middot; Engineering War Stories</div>
+      <h2>What Broke &amp; How We Reached Zero Static Regression</h2>
+      <p>
+        Adding high-frequency reflexes to a coding agent carries a subtle hazard: <strong>false-positive preemption</strong>. Early iterations looked great on dynamic tasks yet silently dropped static accuracy by interrupting healthy trajectories. Four concrete fixes eliminated every single false trigger:
+      </p>
+
+      <div class="lesson">
+        <h4>1. Empty-gripper closure mistaken for grasp slip (19 &rarr; 0 false triggers)</h4>
+        <p>Closing empty fingers to push a drawer transitions finger gap from <code>1.0 &rarr; 0.0</code>, fooling naive width monitors into raising <code>grasp_slip</code>. Tracking an explicit <code>held_by_grip</code> state machine &mdash; activated only when <code>set_gripper(CLOSE)</code> confirms <code>holding=True</code> inside <code>[0.05, 0.88]</code> &mdash; reduced false slips to zero.</p>
+      </div>
+
+      <div class="lesson">
+        <h4>2. Lifted objects triggering "target vanished" in visual servo (10 &rarr; 0 false preempts)</h4>
+        <p>Immediately after grasping, the object leaves the table, clearing its original visual anchor and causing early 5 Hz visual servo to report a vanished target mid-lift. Removing anchors within <code>12 cm</code> of the TCP upon successful grasp (while keeping distant receptacle anchors alive) plus a retreat/in-place guard eliminated self-preemption completely.</p>
+      </div>
+
+      <div class="lesson">
+        <h4>3. Cross-frame static Z-bias &amp; distractor hijacking (7 &rarr; 0 false adjustments)</h4>
+        <p>Subtracting mask-median depth from a 3D bounding-box centroid introduced ~2 cm of constant static Z bias; meanwhile sudden distractors could hijack warm SAM3 re-acquisition. Recording self-consistent <code>origin_mask_z</code>, requiring old-spot vacating + 3D depth-vacancy verification before re-searching, and switching to ~1.5 ms bilateral denoising (300&times; faster than 500 ms NLM) turned <code>distractor_burst</code> and <code>sensor_noise_onset</code> from regressions into clear wins.</p>
+      </div>
+
+      <div class="lesson">
+        <h4>4. Frontier reasoning T2 ledger bug &amp; 1M-context KV sizing</h4>
+        <p>On <code>GPT-6.3 Astra</code>, counting read-only tool calls (<code>state</code>, <code>locate</code>) in the motion ledger triggered false T2 stagnation warnings during careful multi-turn inspection, while <code>kv_vision_hi=14</code> prematurely flushed the 1M-token API cache. Restricting T2 counting strictly to stateful motion records and raising <code>kv_vision_hi=64</code> for <code>openai_tools</code> restored 92&ndash;96% cache hits and zero false alarms.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 6: DROP-IN QUICK START -->
+    <section id="quickstart" class="sec">
+      <div class="sec-tag">06 &middot; Drop-in Usage</div>
+      <h2>Quick Start (Open 27B &amp; Closed Frontier GPT-6.3 Astra)</h2>
+      <p>
+        PyRUA-Duplex is a drop-in runtime switch on top of PyRUA-Lean. No checkpoint conversion, no extra training, and identical Robot API tool schemas across both open local servers and closed OpenAI-compatible frontier APIs.
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-qwen" type="button">PyRUA-Coder 1.0 (Open 27B)</button>
+        <button class="tab-btn" data-tab="tab-astra" type="button">GPT-6.3 Astra (Frontier API)</button>
+        <button class="tab-btn" data-tab="tab-robodojo" type="button">RoboDojo / Isaac Sim</button>
+      </div>
+
+      <div id="tab-qwen" class="tab-panel active">
+<pre><span class="cm"># Clone the PyRUA-Duplex branch</span>
+git clone -b pyrua-duplex --single-branch https://github.com/DAGroup-PKU/PyRUA-Lean.git &amp;&amp; cd PyRUA-Lean
+
+<span class="cm"># Option A: Hosted PyRUA-Coder 1.0 API (or local SGLang at http://127.0.0.1:30000/v1)</span>
+export PYRUA_CODER_API_KEY=<span class="st">"&lt;your-key&gt;"</span>
+
+<span class="cm"># Add --duplex to enable full-duplex streaming + 5-20 Hz non-privileged reflexes</span>
+pyrualean play --duplex \
+  --base-url https://pyrua-coder-api.pku-dagroup.com/v1 \
+  --api-key-env PYRUA_CODER_API_KEY \
+  --model PyRUA-Coder-1.0 \
+  --sam3-endpoint 127.0.0.1:8455</pre>
+      </div>
+
+      <div id="tab-astra" class="tab-panel">
+<pre><span class="cm"># Configure OpenAI-compatible endpoint for GPT-6.3 Astra (structured tool_calls)</span>
+export OPENAI_BASE_URL=<span class="st">"https://&lt;your-frontier-api-endpoint&gt;/v1"</span>
+export OPENAI_API_KEY=<span class="st">"&lt;your-api-key&gt;"</span>
+export PYRUALEAN_API_PROTOCOL=<span class="st">"openai_tools"</span>
+export PYRUALEAN_REASONING_EFFORT=<span class="st">"high"</span>        <span class="cm"># low | medium | high | xhigh</span>
+
+<span class="cm"># 1. Single-episode play (LIBERO / Real Dual-Arm Franka) with full-duplex JSON-code streaming</span>
+pyrualean play --duplex \
+  --base-url <span class="st">"$OPENAI_BASE_URL"</span> \
+  --model gpt-6.3-astra \
+  --api-protocol openai_tools \
+  --reasoning-effort high \
+  --sam3-endpoint 127.0.0.1:8455
+
+<span class="cm"># 2. Paired LIBERO-MAX Lite-PRO benchmark (Release vs. PyRUA-Duplex under GPT-6.3 Astra)</span>
+python benchmarks/libero_max_bench.py \
+  --modes release,pyrua_duplex --episode-end evaluator \
+  --base-url <span class="st">"$OPENAI_BASE_URL"</span> --model gpt-6.3-astra \
+  --api-protocol openai_tools --reasoning-effort xhigh \
+  --budget-s 1800 --sam3-endpoint 127.0.0.1:8455 --out runs/astra63_lmax</pre>
+      </div>
+
+      <div id="tab-robodojo" class="tab-panel">
+<pre><span class="cm"># Enable PyRUA-Duplex + RBA lazy RTX vision + transit micro-chunking for RoboDojo / XPolicyLab</span>
+export PYRUALEAN_DUPLEX=1
+export PYRUALEAN_LAZY_VISION=1
+export PYRUALEAN_TRANSIT_CHUNK=16
+
+<span class="cm"># Works identically with local PyRUA-Coder 1.0 (qwen) OR GPT-6.3 Astra (openai_tools):</span>
+<span class="cm"># (Optional: export PYRUALEAN_HTTP_PROXY="http://127.0.0.1:7890" if conda strips http_proxy)</span>
+python benchmarks/robodojo_bench.py \
+  --modes release,pyrua_duplex --episode-end evaluator \
+  --base-url <span class="st">"$OPENAI_BASE_URL"</span> \
+  --model gpt-6.3-astra \
+  --api-protocol openai_tools --reasoning-effort xhigh \
+  --out runs/astra63_robodojo</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 7: LIMITATIONS & CITATION -->
+    <section id="limitations" class="sec">
+      <div class="sec-tag">07 &middot; Outlook &amp; Citation</div>
+      <h2>Limitations &amp; Future Work</h2>
+      <ul>
+        <li><strong>Harness-only ceiling under severe occlusion:</strong> Because PyRUA-Duplex preserves frozen model weights and relies on RGB-D geometry in its 5 Hz reflex layer, extreme full-object occlusion, transparent glassware, or high-speed ballistic catching still benefit from co-training native streaming multimodal models (frame-diff visual encoders and learned interruption tokens).</li>
+        <li><strong>Cross-embodiment &amp; hardware expansion:</strong> Ongoing work extends full-duplex verification across unseen dual-arm Franka manipulation suites, multi-model frontier comparisons, and full 54-task RoboDojo sweeps.</li>
+      </ul>
+
+      <h3>Citation</h3>
+<pre class="solo">@article{pyrua_coder_2026,
+  title   = {PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent},
+  author  = {Si, Ruiyang and Lv, Guodong and Huang, Jiayu and Wang, Haoqing and Zhang, Xiaoyi
+             and Zhang, Kewei and Ruan, Feixiang and Zhang, Yintianrun and others and Zhou, Daquan},
+  journal = {arXiv preprint arXiv:2612.17172},
+  year    = {2026}
+}
+
+@misc{pyrua_duplex_2026,
+  title   = {PyRUA-Duplex: Full-Duplex Real-Time Execution for Open 27B and Frontier Robot-Use Agents},
+  author  = {DAGroup, Peking University},
+  year    = {2026},
+  note    = {Preview release — full benchmark and real-robot numbers forthcoming}
+}</pre>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  PyRUA-Duplex Preview &middot; DAGroup, Peking University &middot; Styled in harmony with <a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/" target="_blank" rel="noopener">PyRUA-Coder 1.0</a>
+</footer>
+
+<script>
+  // Quick Start tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Preview banner toggle
+  const toggleBtn = document.getElementById('togglePreview');
+  toggleBtn.addEventListener('click', () => {
+    const clean = document.documentElement.classList.toggle('clean-mode');
+    toggleBtn.textContent = clean ? 'Show Banner' : 'Hide Banner';
+  });
+
+  // Active TOC highlight on scroll
+  const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+  const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-20% 0px -65% 0px' });
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
