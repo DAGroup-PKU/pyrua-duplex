@@ -1,0 +1,195 @@
+// The reader and the editor share one byline, one citation and the same saved overrides.
+const paper=(()=>{
+  const q=(s,root=document)=>root.querySelector(s);
+  const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+  const editor=!!q('#workbench-script');
+  const template=editor?document.documentElement.cloneNode(true):null;
+  const seed=JSON.parse(q('#article-state').textContent);
+  const key='pyrua-duplex:edition:'+(seed.edition||'2026-12-16-v1');
+  const defaults={
+    changes:{},extra:[],notes:[],hidden:[],films:[],layout:2,
+    authors:all('.authors > *').map(n=>({name:n.firstChild.textContent,url:n.getAttribute('href')||'',corresponding:!!q('sup',n)})),
+    citation:{id:'zhang2026pyruaduplex',year:'2026',note:'Research preview, DAGroup, Peking University',url:'https://ytr-zhang.github.io/pyrua-duplex-preview/'}
+  };
+  const initial={...defaults,...seed};
+  let state=structuredClone(initial);
+  if(editor)try{const saved=localStorage.getItem(key);if(saved)state=JSON.parse(saved)}catch{}
+  // Upgrade older local copies once. Keep a user-ordered list and any links already added.
+  if(!state.layout){
+    state.films ||= [];
+    for(const name of ['Jiayu Huang','Hao Chen']){
+      const current=state.authors.find(a=>a.name.trim().toLowerCase()===name.toLowerCase());
+      if(current)current.name=name;
+      else {
+        const last=state.authors.findIndex(a=>a.name.trim().toLowerCase()==='daquan zhou');
+        if(last>=0)state.authors.splice(last,0,{name,url:'',corresponding:false});
+      }
+    }
+    state.layout=2;
+  }
+  const url=value=>/^https?:\/\/[^\s]+$/i.test(value||'')?value:'';
+  const original=new Map(), nodes=new Map();
+  function sanitize(html){
+    const host=document.createElement('template');host.innerHTML=html;
+    function scrub(src,dst){
+      for(const n of src.childNodes){
+        if(n.nodeType===3){dst.append(document.createTextNode(n.data));continue}
+        if(n.nodeType!==1)continue;
+        if(!['STRONG','EM','B','I','U','A','CODE','BR','SUP','SUB','S'].includes(n.tagName)){
+          if(['DIV','P'].includes(n.tagName)&&dst.childNodes.length)dst.append(document.createElement('br'));
+          scrub(n,dst); continue;
+        }
+        const item=document.createElement(n.localName);
+        if(n.tagName==='A'&&url(n.getAttribute('href')))item.setAttribute('href',n.getAttribute('href'));
+        scrub(n,item);dst.append(item);
+      }
+    }
+    const result=document.createElement('div');scrub(host.content,result);return result.innerHTML;
+  }
+  function bind(id,n){
+    n.dataset.field=id;
+    if(!original.has(id))original.set(id,n.innerHTML);
+    if(Object.hasOwn(state.changes,id))n.innerHTML=sanitize(state.changes[id]);
+    nodes.set(id,n);n.hidden=state.hidden.includes(id);
+    if(editor)document.dispatchEvent(new CustomEvent('bind-field',{detail:n}));
+  }
+  const tex=t=>t.replace(/[{}\\]/g,'').replace(/[&%$#_]/g,c=>'\\'+c);
+  function refreshBib(){
+    const c=state.citation, title=q('#blog-title').textContent.trim()||'PyRUA-Duplex';
+    const people=state.authors.map(a=>{
+      const parts=tex(a.name.trim()).split(/\s+/);
+      return parts.length>1?parts.pop()+', '+parts.join(' '):parts[0];
+    });
+    const fields=['  title  = {{'+tex(title)+'}}','  author = {'+people.join(' and\n            ')+'}','  year   = {'+c.year+'}'];
+    if(c.note)fields.push('  note   = {'+tex(c.note)+'}');
+    if(url(c.url))fields.push('  url    = {'+c.url.replace(/[{}\\]/g,'')+'}');
+    q('#bib-duplex').textContent='@misc{'+c.id+',\n'+fields.join(',\n')+'\n}';
+    document.title=title+' · DAGroup, Peking University'+(editor?' · Editor':'');
+  }
+  function byline(){
+    const root=q('.authors');root.replaceChildren();
+    let line;
+    const perLine=Math.ceil(state.authors.length/2);
+    state.authors.forEach((a,i)=>{
+      const link=url(a.url),n=document.createElement(link?'a':'span');
+      if(link)n.href=link;
+      n.textContent=a.name;n.dataset.person=i;
+      if(a.corresponding){const sup=document.createElement('sup');sup.textContent='†';n.append(sup)}
+      if(i===0||i===perLine){
+        line=document.createElement('span');line.className='author-row';root.append(line);
+      }
+      line.append(n);
+    });
+    q('.corresponding').hidden=!state.authors.some(a=>a.corresponding);
+    refreshBib();
+  }
+  const selector='article #blog-title,.meta span,.standfirst,.prose p:not(.authors),article h2,article h3,article summary,.snippet pre,.hero figcaption,.diagram figcaption,.diagram-title strong,.chart-top strong';
+  // The two removed reference fields occupied positions 21 and 22 in saved v1 drafts.
+  all(selector).filter(n=>!n.closest('#real')).forEach((n,i)=>bind('text-'+(i>=21?i+2:i),n));
+  bind('real-heading',q('#real h2'));
+  function restore(){
+    all('.paper-insert').forEach(n=>{nodes.delete(q('[data-field]',n)?.dataset.field);n.remove()});
+    for(const [id,n] of nodes){
+      if(!n.isConnected||n.dataset.field!==id)continue;
+      n.innerHTML=Object.hasOwn(state.changes,id)?sanitize(state.changes[id]):original.get(id);
+      n.hidden=state.hidden.includes(id);
+    }
+    for(const x of state.extra){
+      const anchor=nodes.get(x.after);
+      if(!anchor)continue;
+      const box=document.createElement('div');box.className='paper-insert';
+      if(x.media&&/^data:(image\/(png|jpeg|gif|webp)|video\/(mp4|webm));base64,/.test(x.media)){
+        const m=document.createElement(x.media.startsWith('data:video')?'video':'img');
+        m.src=x.media;if(m.tagName==='VIDEO'){m.controls=true;m.playsInline=true}else m.alt=x.label||'';
+        box.append(m);
+      }
+      const t=document.createElement(x.media?'figcaption':x.type==='heading'?'h3':'p');
+      t.textContent=x.label||'';box.append(t);
+      (anchor.closest('.paper-insert')||anchor).after(box);
+      bind(x.id,t);box.hidden=t.hidden;
+    }
+    byline();
+  }
+  restore();
+  function download(data,name,type='text/plain;charset=utf-8'){
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([data],{type}));link.download=name;
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  }
+  function bib(k){return k==='all'?all('#citation pre').map(n=>n.textContent).join('\n\n'):q('#bib-'+k).textContent}
+  all('[data-bib]').forEach(b=>b.onclick=()=>download(bib(b.dataset.bib)+'\n','pyrua-'+b.dataset.bib+'.bib','application/x-bibtex'));
+  all('[data-cite-copy]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.citeCopy;
+    try{await navigator.clipboard.writeText(bib(id));b.textContent='Copied'}
+    catch{const range=new Range();range.selectNodeContents(q('#bib-'+id));getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Selected'}
+    setTimeout(()=>b.textContent='Copy BibTeX',1800);
+  });
+  function asset(k,ext){
+    const el=document.getElementById('pack-'+k+'-'+ext);
+    if(!el)return 'assets/'+k+'.'+ext;
+    return 'data:'+(ext==='jpg'?'image/jpeg':'video/mp4')+';base64,'+el.textContent;
+  }
+  const cache=new Map();
+  let videoURL,selectedID,request=0;
+  async function filmDB(id,file){
+    return new Promise((resolve,reject)=>{
+      const db=indexedDB.open('PyRUA-Duplex-video',1);
+      db.onupgradeneeded=()=>db.result.createObjectStore('clips');
+      db.onerror=()=>reject(db.error);
+      db.onsuccess=()=>{
+        const conn=db.result;
+        const tx=conn.transaction('clips',file?'readwrite':'readonly');
+        const files=tx.objectStore('clips');
+        const op=file?files.put(file,id):files.get(id);
+        tx.oncomplete=()=>{conn.close();resolve(op.result)};
+        tx.onabort=()=>{conn.close();reject(tx.error)};
+      };
+    });
+  }
+  async function cacheFilm(id,file){
+    cache.set(id,file);
+    try{await filmDB(id,file);return true}catch{return false}
+  }
+  async function resolveFilm(clip){
+    if(cache.has(clip.id))return cache.get(clip.id);
+    const packed=document.getElementById('robot-video-'+clip.id);
+    if(packed)return packed.textContent;
+    try{return await filmDB(clip.id)}catch{return null}
+  }
+  async function showFilms(preferred){
+    const clips=state.films||[];
+    const section=q('#real'),deck=q('.film-deck'),tabs=q('.switch',deck),video=q('video',deck),label=q('.film-caption');
+    const draft=editor&&!document.body.classList.contains('studio-clean');
+    const token=++request;
+    section.hidden=!draft&&!clips.length;
+    deck.hidden=!clips.length;tabs.hidden=clips.length<2;tabs.replaceChildren();
+    q('.film-reserve').hidden=!draft||!!clips.length;
+    q('.manage-films').hidden=!draft||!clips.length;
+    if(!clips.length){
+      video.pause();video.removeAttribute('src');video.load();
+      if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;selectedID=null;return;
+    }
+    const clip=clips.find(x=>x.id===(preferred||selectedID))||clips[0];
+    for(const f of clips){
+      const b=document.createElement('button');b.type='button';b.textContent=f.label;
+      b.setAttribute('aria-pressed',String(f===clip));b.onclick=()=>showFilms(f.id);tabs.append(b);
+    }
+    label.textContent=clip.caption;label.hidden=!clip.caption;
+    video.setAttribute('aria-label',clip.label);
+    if(clip.id===selectedID&&video.getAttribute('src'))return;
+    video.pause();
+    const file=await resolveFilm(clip);
+    if(token!==request)return;
+    selectedID=clip.id;video.hidden=!file;
+    if(videoURL)URL.revokeObjectURL(videoURL);
+    videoURL=null;
+    if(!file){video.removeAttribute('src');label.hidden=false;label.textContent='This local clip is unavailable. Please select the video again.';return}
+    if(typeof file==='string')video.src=file;
+    else {videoURL=URL.createObjectURL(file);video.src=videoURL}
+    video.load();
+  }
+  showFilms();
+
+  return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm};
+
+})();

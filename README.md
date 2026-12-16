@@ -1,9 +1,7 @@
-# PyRUA-Duplex — Blog Preview
+# PyRUA-Duplex
 
-- **Live Preview Page:** https://ytr-zhang.github.io/pyrua-duplex-preview/
-- **Full English Markdown Draft:** [BLOG.md](BLOG.md)
-- **Custom Teaser Figure (PyRUA-Coder 1.0 style):** [assets/teaser_duplex.png](assets/teaser_duplex.png)
-- **Standalone Three-Clock Pipeline Figure:** [assets/pipeline_duplex.png](assets/pipeline_duplex.png)
-- **Verified Side-by-Side Demo GIFs:** `assets/demos/`
+[Editable preview](https://ytr-zhang.github.io/pyrua-duplex-preview/) · [Reader](https://ytr-zhang.github.io/pyrua-duplex-preview/read.html) · [Article text](BLOG.md) · [BibTeX](PyRUA-Duplex.bib)
 
-> Built as a private preview under `@ytr-zhang` while full-scale simulation sweeps (`LIBERO-MAX v3 960 eps`, `RoboDojo 54-task × 10 seeds`, `GPT-6.3 Astra 960 eps`) and unseen real dual-arm Franka experiments finish.
+The homepage and `edit.html` both open the editor. They use browser-local drafts. Use **Export** to share a new HTML file. Only a repository update changes the published version. The reader at `read.html` shows the published text independently of local edits.
+
+[Vector diagram](assets/pipeline_duplex.svg) · [4000 × 1680 PNG](assets/pipeline_duplex.png) · [Duplex source](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex)
