@@ -8,7 +8,7 @@ const paper=(()=>{
   const key='pyrua-duplex:edition:'+(seed.edition||'2026-12-16-v1');
   const defaults={
     changes:{},extra:[],notes:[],hidden:[],films:[],layout:3,
-    authors:all('.authors > *').map(n=>({name:n.firstChild.textContent,url:n.getAttribute('href')||'',corresponding:!!q('sup',n)})),
+    authors:all('.authors > *').map(n=>({name:n.firstChild.textContent,url:n.getAttribute('href')||'',equal:!!q('sup.equal-star',n),corresponding:!!q('sup:not(.equal-star)',n)})),
     citation:{id:'zhang2026pyruaduplex',year:'2026',note:'Research preview, DAGroup, Peking University',url:'https://dagroup-pku.github.io/pyrua-duplex/'}
   };
   const initial={...defaults,...seed};
@@ -41,6 +41,9 @@ const paper=(()=>{
       }
     }
     state.layout=3;
+  }
+  for(const author of state.authors){
+    if(author.equal===undefined)author.equal=defaults.authors.some(a=>a.equal && a.name===author.name);
   }
   const url=value=>/^https?:\/\/[^\s]+$/i.test(value||'')?value:'';
   const original=new Map(), nodes=new Map();
@@ -89,12 +92,14 @@ const paper=(()=>{
       const link=url(a.url),n=document.createElement(link?'a':'span');
       if(link){n.href=link;n.target='_blank';n.rel='noopener';}
       n.textContent=a.name;n.dataset.person=i;
+      if(a.equal){const star=document.createElement('sup');star.className='equal-star';star.textContent='*';n.append(star)}
       if(a.corresponding){const sup=document.createElement('sup');sup.textContent='†';n.append(sup)}
       if(i===0||i===perLine){
         line=document.createElement('span');line.className='author-row';root.append(line);
       }
       line.append(n);
     });
+    q('.equal-contribution').hidden=!state.authors.some(a=>a.equal);
     q('.corresponding').hidden=!state.authors.some(a=>a.corresponding);
     refreshBib();
   }

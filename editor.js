@@ -288,13 +288,15 @@ function startWorkbench(paper){
     heading(i<0?'Add author':a.name);
     const name=input('Full name',a.name),url=input('https://',a.url),cor=el('input');
     cor.type='checkbox';cor.checked=a.corresponding;
+    const equal=el('input');equal.type='checkbox';equal.checked=!!a.equal;
     label('Full name',name);label('Homepage (optional)',url);
+    const shared=el('label','Equal contribution','ed-check');shared.prepend(equal);main.append(shared);
     const who=el('label','Corresponding author','ed-check');who.prepend(cor);main.append(who);
     function finish(){byline();sync();store();openPanel('authors')}
     main.append(button('Save author',()=>{
       if(!name.value.trim())return notify('Enter a name.');
       if(url.value.trim()&&!paper.url(url.value.trim()))return notify('Use an http or https link.');
-      before();const data={name:name.value.trim(),url:url.value.trim(),corresponding:cor.checked};
+      before();const data={name:name.value.trim(),url:url.value.trim(),equal:equal.checked,corresponding:cor.checked};
       if(i>=0)s.authors[i]=data;else s.authors.push(data);
       finish();
     },'ed-primary'));
@@ -434,7 +436,9 @@ function startWorkbench(paper){
   }
 
   function markdown(){
-    const lines=['# '+$('#blog-title').textContent,$('.standfirst').textContent,s.authors.map(a=>a.url?'['+a.name+']('+a.url+')':a.name).join(', ')];
+    const lines=['# '+$('#blog-title').textContent,$('.standfirst').textContent,s.authors.map(a=>(a.url?'['+a.name+']('+a.url+')':a.name)+(a.equal?'<sup>*</sup>':'')+(a.corresponding?'†':'')).join(', ')];
+    if(s.authors.some(a=>a.equal))lines.push('<sup>*</sup> Equal contribution');
+    if(s.authors.some(a=>a.corresponding))lines.push('† Corresponding author');
     for(const n of $$('article h2,article h3,.prose p,article figcaption,article pre,article summary,article table')){
       if(n.closest('[hidden]')||(n.closest('#real')&&!s.films.length))continue;
       if(n.closest('#real')){lines.push('## '+n.textContent,...s.films.map(f=>f.label+' — '+f.caption));continue;}

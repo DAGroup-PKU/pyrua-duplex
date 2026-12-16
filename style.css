@@ -68,6 +68,11 @@ pre{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:
 footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:90px;padding:28px 0 44px;font-size:14px;color:var(--soft)}
 footer a{white-space:nowrap}
 .corresponding{margin-left:18px}
+.author-notes{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--soft);line-height:1.35}
+.author-notes .corresponding{margin:0;display:inline}
+.author-notes b,.authors .equal-star{color:var(--red);font-weight:650}
+.authors .equal-star{font-size:.87em;margin-left:.1em;vertical-align:top;line-height:1}
+@container(max-width:440px){.author-notes{gap:5px 12px;font-size:12px}}
 
 /* One video is the shared clock for two camera views. */
 .player{position:relative;background:#fff;overflow:hidden}
