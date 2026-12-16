@@ -470,3 +470,11 @@ td:last-child{color:var(--red)}
 @media(prefers-reduced-motion:reduce){.launch svg{transition:none}}
 
 .fieldnote{font-size:15px;line-height:1.55;color:var(--soft);letter-spacing:-.012em} #sim>.prose,#results>.prose{width:100%} footer .ed-resume{z-index:1;background:none;box-shadow:none;color:var(--red);padding:2px}footer .ed-resume:hover{background:none;text-decoration:underline}
+
+/* Label the original motion speed separately from the user's playback setting. */
+.real-stage{container-type:inline-size}
+.film-speed{pointer-events:none;position:absolute;z-index:2;right:3%;top:5%;display:inline-flex;align-items:center;gap:.64em;padding:.28em .88em .28em .3em;font-size:clamp(10px,1.79cqw,20px);line-height:1;letter-spacing:.045em;text-transform:uppercase;font-weight:700;border-radius:.56em;background:rgba(7,20,26,.94);color:white;box-shadow:0 1px 9px #0003}
+.film-speed b{font-size:1.45em;letter-spacing:-.04em;color:#092422;background:#72f5cb;padding:.24em .37em;border-radius:.25em;font-variant-numeric:tabular-nums}
+.film-speed.is-reel b{background:#fff;color:#172531}
+.film-speed.is-reel{font-size:clamp(9px,1.63cqw,18px)}
+@media(max-width:450px){.film-speed{font-size:clamp(9px,2.75cqw,11px)}}

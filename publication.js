@@ -167,7 +167,21 @@ const paper=(()=>{
   // A shared player loads only the selected recording. Never advance a trial automatically.
   const filmSection=q('#real'),deck=q('.film-deck'),tabs=q('.takes',deck),video=q('video',deck),label=q('.film-caption',deck);
   const stage=q('.real-stage',deck),launch=q('.launch',deck),captionToggle=q('.caption-toggle',deck),save=q('.film-file',deck);
-  let english=true,track,hasTrack=false,spoken=null;
+  const badge=document.createElement('span'), speedNumber=document.createElement('b'), speedNote=document.createElement('span');
+  badge.className='film-speed';badge.hidden=true;badge.append(speedNumber,speedNote);stage.append(badge);
+  const recordedTrials=new Set(['bimanual','redirect-live','handover','refine']);
+  let currentAsset;
+  function describeSpeed(){
+    const reel=currentAsset==='franka';
+    badge.hidden=!reel&&!recordedTrials.has(currentAsset);
+    badge.classList.toggle('is-reel',reel);
+    const multiplier=video.playbackRate;
+    speedNumber.textContent=Number(multiplier.toFixed(2))+'×';
+    speedNote.textContent=reel?'Edited highlights':multiplier===1?'Original speed':'Playback';
+    badge.setAttribute('aria-label',speedNumber.textContent+' · '+speedNote.textContent);
+  }
+  video.addEventListener('ratechange',describeSpeed);
+  let english=true,track,hasTrack=false;
   function prepareCaptions(f){
     if(!track)track=video.addTextTrack('subtitles','English','en');
     track.mode='hidden';
@@ -236,6 +250,7 @@ const paper=(()=>{
     const clip=clips.find(x=>x.id===(preferred||selectedID))||clips[0];
     if(!start||tabs.children.length!==clips.length)drawTabs(clips,clip);
     else for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.film===clip.id));
+    currentAsset=clip.asset;describeSpeed();
     label.textContent=clip.caption;label.hidden=!clip.caption;
     video.setAttribute('aria-label',clip.label);
     launch.setAttribute('aria-label','Play '+clip.label+' with sound');

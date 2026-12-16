@@ -487,6 +487,14 @@ td:last-child{color:var(--red)}
 
 .fieldnote{font-size:15px;line-height:1.55;color:var(--soft);letter-spacing:-.012em} #sim>.prose,#results>.prose{width:100%} footer .ed-resume{z-index:1;background:none;box-shadow:none;color:var(--red);padding:2px}footer .ed-resume:hover{background:none;text-decoration:underline}
 
+/* Label the original motion speed separately from the user's playback setting. */
+.real-stage{container-type:inline-size}
+.film-speed{pointer-events:none;position:absolute;z-index:2;right:3%;top:5%;display:inline-flex;align-items:center;gap:.64em;padding:.28em .88em .28em .3em;font-size:clamp(10px,1.79cqw,20px);line-height:1;letter-spacing:.045em;text-transform:uppercase;font-weight:700;border-radius:.56em;background:rgba(7,20,26,.94);color:white;box-shadow:0 1px 9px #0003}
+.film-speed b{font-size:1.45em;letter-spacing:-.04em;color:#092422;background:#72f5cb;padding:.24em .37em;border-radius:.25em;font-variant-numeric:tabular-nums}
+.film-speed.is-reel b{background:#fff;color:#172531}
+.film-speed.is-reel{font-size:clamp(9px,1.63cqw,18px)}
+@media(max-width:450px){.film-speed{font-size:clamp(9px,2.75cqw,11px)}}
+
 .headline-results{display:grid;grid-template-columns:1fr 1.12fr 1fr;border-block:1px solid var(--line);margin-top:32px;padding-block:23px}
 .headline-results a{display:grid;grid-template-rows:auto auto auto;align-items:center;gap:6px;padding:0 clamp(12px,2.35vw,32px);text-decoration:none}
 .headline-results a+a{border-left:1px solid var(--line)}
@@ -3118,7 +3126,21 @@ const paper=(()=>{
   // A shared player loads only the selected recording. Never advance a trial automatically.
   const filmSection=q('#real'),deck=q('.film-deck'),tabs=q('.takes',deck),video=q('video',deck),label=q('.film-caption',deck);
   const stage=q('.real-stage',deck),launch=q('.launch',deck),captionToggle=q('.caption-toggle',deck),save=q('.film-file',deck);
-  let english=true,track,hasTrack=false,spoken=null;
+  const badge=document.createElement('span'), speedNumber=document.createElement('b'), speedNote=document.createElement('span');
+  badge.className='film-speed';badge.hidden=true;badge.append(speedNumber,speedNote);stage.append(badge);
+  const recordedTrials=new Set(['bimanual','redirect-live','handover','refine']);
+  let currentAsset;
+  function describeSpeed(){
+    const reel=currentAsset==='franka';
+    badge.hidden=!reel&&!recordedTrials.has(currentAsset);
+    badge.classList.toggle('is-reel',reel);
+    const multiplier=video.playbackRate;
+    speedNumber.textContent=Number(multiplier.toFixed(2))+'×';
+    speedNote.textContent=reel?'Edited highlights':multiplier===1?'Original speed':'Playback';
+    badge.setAttribute('aria-label',speedNumber.textContent+' · '+speedNote.textContent);
+  }
+  video.addEventListener('ratechange',describeSpeed);
+  let english=true,track,hasTrack=false;
   function prepareCaptions(f){
     if(!track)track=video.addTextTrack('subtitles','English','en');
     track.mode='hidden';
@@ -3187,6 +3209,7 @@ const paper=(()=>{
     const clip=clips.find(x=>x.id===(preferred||selectedID))||clips[0];
     if(!start||tabs.children.length!==clips.length)drawTabs(clips,clip);
     else for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.film===clip.id));
+    currentAsset=clip.asset;describeSpeed();
     label.textContent=clip.caption;label.hidden=!clip.caption;
     video.setAttribute('aria-label',clip.label);
     launch.setAttribute('aria-label','Play '+clip.label+' with sound');
