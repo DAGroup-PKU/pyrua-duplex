@@ -2,10 +2,10 @@
 
 Real-time voice control for robots in motion
 
-Yintianrun Zhang<sup>*</sup> · [Kewei Zhang](https://xiwen1.github.io/)<sup>*</sup> · Wenbo Huang · Guodong Lv · [Ruiyang Si](https://ruiyangsi.github.io/) · [Ye Huang](https://yeyeah.life/) · [Shukai Gong](https://gongshukai.github.io/)<br>
+Yintianrun Zhang<sup>&#42;</sup> · [Kewei Zhang](https://xiwen1.github.io/)<sup>&#42;</sup> · Wenbo Huang · Guodong Lv · [Ruiyang Si](https://ruiyangsi.github.io/) · [Ye Huang](https://yeyeah.life/) · [Shukai Gong](https://gongshukai.github.io/)<br>
 [Feixiang Ruan](https://vme0522.github.io/) · Jiayu Huang · Hao Chen · Yichen Liu · Yufan Deng · [Daquan Zhou](https://zhoudaquan.github.io/homepage.io/index.html)†
 
-<sup>*</sup> Equal contribution · † Corresponding author
+<sup>&#42;</sup> Equal contribution · † Corresponding author
 
 DAGroup, Peking University · December 2026
 

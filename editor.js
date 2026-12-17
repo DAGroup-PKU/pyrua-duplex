@@ -441,8 +441,8 @@ function startWorkbench(paper){
   }
 
   function markdown(){
-    const lines=['# '+$('#blog-title').textContent,$('.standfirst').textContent,s.authors.map(a=>(a.url?'['+a.name+']('+a.url+')':a.name)+(a.equal?'<sup>*</sup>':'')+(a.corresponding?'†':'')).join(', ')];
-    if(s.authors.some(a=>a.equal))lines.push('<sup>*</sup> Equal contribution');
+    const lines=['# '+$('#blog-title').textContent,$('.standfirst').textContent,s.authors.map(a=>(a.url?'['+a.name+']('+a.url+')':a.name)+(a.equal?'<sup>&#42;</sup>':'')+(a.corresponding?'†':'')).join(', ')];
+    if(s.authors.some(a=>a.equal))lines.push('<sup>&#42;</sup> Equal contribution');
     if(s.authors.some(a=>a.corresponding))lines.push('† Corresponding author');
     for(const n of $$('article h2,article h3,.prose p,article figcaption,article pre,article summary,article table')){
       if(n.closest('[hidden]')||(n.closest('#real')&&!s.films.length))continue;

@@ -4,10 +4,10 @@
 
 PyRUA-Duplex lets a robot follow a new voice instruction while it moves. The runtime streams Python from PyRUA-Coder and can interrupt a motion when the goal changes.
 
-Yintianrun Zhang<sup>*</sup> · [Kewei Zhang](https://xiwen1.github.io/)<sup>*</sup> · Wenbo Huang · Guodong Lv · [Ruiyang Si](https://ruiyangsi.github.io/) · [Ye Huang](https://yeyeah.life/) · [Shukai Gong](https://gongshukai.github.io/)<br>
+Yintianrun Zhang<sup>&#42;</sup> · [Kewei Zhang](https://xiwen1.github.io/)<sup>&#42;</sup> · Wenbo Huang · Guodong Lv · [Ruiyang Si](https://ruiyangsi.github.io/) · [Ye Huang](https://yeyeah.life/) · [Shukai Gong](https://gongshukai.github.io/)<br>
 [Feixiang Ruan](https://vme0522.github.io/) · Jiayu Huang · Hao Chen · Yichen Liu · Yufan Deng · [Daquan Zhou](https://zhoudaquan.github.io/homepage.io/index.html)†
 
-<sup>*</sup> Equal contribution · † Corresponding author
+<sup>&#42;</sup> Equal contribution · † Corresponding author
 
 [Code (GitHub)](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex) · [Reader](read.html) · [Editor](edit.html) · [Article text](BLOG.md) · [BibTeX](PyRUA-Duplex.bib)
 
