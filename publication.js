@@ -82,7 +82,7 @@ const paper=(()=>{
     if(c.note)fields.push('  note   = {'+tex(c.note)+'}');
     if(url(c.url))fields.push('  url    = {'+c.url.replace(/[{}\\]/g,'')+'}');
     q('#bib-duplex').textContent='@misc{'+c.id+',\n'+fields.join(',\n')+'\n}';
-    document.title=title+' · DAGroup, Peking University'+(editor?' · Editor':'');
+    document.title=title+' — Real-Time Voice Control for Robots | DAGroup, PKU'+(editor && !document.body.classList.contains('studio-clean')?' · Editor':'');
   }
   function byline(){
     const root=q('.authors');root.replaceChildren();
@@ -304,6 +304,6 @@ const paper=(()=>{
     if(start)watch();
   }
   showFilms();
-  return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm};
+  return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm,filmSource};
 
 })();

@@ -471,6 +471,25 @@ function startWorkbench(paper){
     const title=b.textContent;b.disabled=true;
     try{
       const root=paper.template.cloneNode(true);
+      // Public pages use cacheable files. Embed those files only for portable exports.
+      async function embed(url){
+        const response=await fetch(url);
+        if(!response.ok)throw Error('Missing '+url);
+        const blob=await response.blob();
+        return new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+      const style=root.querySelector('style');
+      if(style?.textContent.includes('assets/Inter.woff2')){
+        const font=await embed('assets/Inter.woff2');
+        style.textContent=style.textContent.replace('assets/Inter.woff2',font);
+        root.querySelector('link[rel="preload"][as="font"]')?.remove();
+      }
+      root.querySelectorAll('meta[name="google-site-verification"],script[type="application/ld+json"],link[rel="sitemap"]').forEach(n=>n.remove());
+      root.querySelector('meta[name="robots"]').content='noindex,follow';
       const user={...snapshot(),edition:uid()};
       if(!editable){
         delete user.notes;
@@ -500,6 +519,12 @@ function startWorkbench(paper){
       root.querySelectorAll('[id^=real-poster-]').forEach(n=>{if(!user.films.some(f=>'real-poster-'+f.id===n.id))n.remove()});
       for (const clip of user.films) {
         b.textContent='Packing robot videos…';
+        const posterId='real-poster-'+clip.id;
+        if(clip.asset && /^[a-z0-9-]+$/.test(clip.asset) && !Array.from(root.querySelectorAll('script[id^="real-poster-"]')).some(n=>n.id===posterId)){
+          const poster=el('script');poster.id=posterId;poster.type='application/octet-stream';
+          poster.textContent=await embed(paper.filmSource(clip.asset,'jpg'));
+          root.querySelector('body').append(poster);
+        }
         const existing=document.getElementById('robot-video-'+clip.id);
         if(existing){root.querySelector('body').append(existing.cloneNode(true));continue}
         const f=await paper.resolveFilm(clip,true);

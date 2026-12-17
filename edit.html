@@ -4,7 +4,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>PyRUA-Duplex · DAGroup, Peking University</title>
+<title>PyRUA-Duplex — Real-Time Voice Control for Robots | DAGroup, PKU · Editor</title>
+<meta name="robots" content="noindex,follow"/>
 <meta content="Real-time voice interaction with a dual-arm Franka robot. Watch four hardware experiments and explore paired PyRUA-Duplex simulations." name="description"/>
 <meta content="#ffffff" name="theme-color"/>
 <link href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBkPSJNMyA0Ny4wIEMzNCA0Ny4wIDQwIDkuMCA2NiA5LjAgUzkxIDI1IDEwOSAyNSIgc3Ryb2tlPSIjYTIxODMwIi8+CjxwYXRoIGQ9Ik0zIDQzLjcgQzM0IDQzLjcgNDAgMTIuMyA2NiAxMi4zIFM5MSAyOCAxMDkgMjgiIHN0cm9rZT0iI2EyMTgzMCIvPgo8cGF0aCBkPSJNMyA0MC40IEMzNCA0MC40IDQwIDE1LjYgNjYgMTUuNiBTOTEgMzEgMTA5IDMxIiBzdHJva2U9IiNhMjE4MzAiLz4KPHBhdGggZD0iTTMgMzcuMSBDMzQgMzcuMSA0MCAxOC45IDY2IDE4LjkgUzkxIDM0IDEwOSAzNCIgc3Ryb2tlPSIjYTIxODMwIi8+CjxwYXRoIGQ9Ik0zIDMzLjggQzM0IDMzLjggNDAgMjIuMiA2NiAyMi4yIFM5MSAzNyAxMDkgMzciIHN0cm9rZT0iI2EyMTgzMCIvPgo8cGF0aCBkPSJNMyAxMi4wIEMzMSAxMi4wIDQxIDUxLjAgNjUgNTEuMCBTOTEgMjcgMTA5IDI3IiBzdHJva2U9IiMzMjRhNjYiLz4KPHBhdGggZD0iTTMgMTUuMyBDMzEgMTUuMyA0MSA0Ny43IDY1IDQ3LjcgUzkxIDI0IDEwOSAyNCIgc3Ryb2tlPSIjMzI0YTY2Ii8+CjxwYXRoIGQ9Ik0zIDE4LjYgQzMxIDE4LjYgNDEgNDQuNCA2NSA0NC40IFM5MSAyMSAxMDkgMjEiIHN0cm9rZT0iIzMyNGE2NiIvPgo8cGF0aCBkPSJNMyAyMS45IEMzMSAyMS45IDQxIDQxLjEgNjUgNDEuMSBTOTEgMTggMTA5IDE4IiBzdHJva2U9IiMzMjRhNjYiLz4KPC9zdmc+" rel="icon"/>
@@ -1755,6 +1756,25 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
     const title=b.textContent;b.disabled=true;
     try{
       const root=paper.template.cloneNode(true);
+      // Public pages use cacheable files. Embed those files only for portable exports.
+      async function embed(url){
+        const response=await fetch(url);
+        if(!response.ok)throw Error('Missing '+url);
+        const blob=await response.blob();
+        return new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+      const style=root.querySelector('style');
+      if(style?.textContent.includes('assets/Inter.woff2')){
+        const font=await embed('assets/Inter.woff2');
+        style.textContent=style.textContent.replace('assets/Inter.woff2',font);
+        root.querySelector('link[rel="preload"][as="font"]')?.remove();
+      }
+      root.querySelectorAll('meta[name="google-site-verification"],script[type="application/ld+json"],link[rel="sitemap"]').forEach(n=>n.remove());
+      root.querySelector('meta[name="robots"]').content='noindex,follow';
       const user={...snapshot(),edition:uid()};
       if(!editable){
         delete user.notes;
@@ -1784,6 +1804,12 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
       root.querySelectorAll('[id^=real-poster-]').forEach(n=>{if(!user.films.some(f=>'real-poster-'+f.id===n.id))n.remove()});
       for (const clip of user.films) {
         b.textContent='Packing robot videos…';
+        const posterId='real-poster-'+clip.id;
+        if(clip.asset && /^[a-z0-9-]+$/.test(clip.asset) && !Array.from(root.querySelectorAll('script[id^="real-poster-"]')).some(n=>n.id===posterId)){
+          const poster=el('script');poster.id=posterId;poster.type='application/octet-stream';
+          poster.textContent=await embed(paper.filmSource(clip.asset,'jpg'));
+          root.querySelector('body').append(poster);
+        }
         const existing=document.getElementById('robot-video-'+clip.id);
         if(existing){root.querySelector('body').append(existing.cloneNode(true));continue}
         const f=await paper.resolveFilm(clip,true);
@@ -2996,7 +3022,7 @@ const paper=(()=>{
     if(c.note)fields.push('  note   = {'+tex(c.note)+'}');
     if(url(c.url))fields.push('  url    = {'+c.url.replace(/[{}\\]/g,'')+'}');
     q('#bib-duplex').textContent='@misc{'+c.id+',\n'+fields.join(',\n')+'\n}';
-    document.title=title+' · DAGroup, Peking University'+(editor?' · Editor':'');
+    document.title=title+' — Real-Time Voice Control for Robots | DAGroup, PKU'+(editor && !document.body.classList.contains('studio-clean')?' · Editor':'');
   }
   function byline(){
     const root=q('.authors');root.replaceChildren();
@@ -3218,7 +3244,7 @@ const paper=(()=>{
     if(start)watch();
   }
   showFilms();
-  return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm};
+  return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm,filmSource};
 
 })();
 
