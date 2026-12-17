@@ -289,15 +289,15 @@ function createDiagram(){
 createDiagram();
 const suite=[
  ['Goal change','rt_redirect'],['Moving target','rt_moving_target'],['Grasp slip','rt_grasp_slip'],
- ['Pause signal','rt_safety_hazard'],['Static scene','rt_static_libero']
+ ['Pause signal','rt_safety_hazard']
 ];
 const metrics={
- wall:['wall_s_mean','Mean time','Mean wall time per episode, including failed attempts. Lower is faster. Each dynamic scenario has 15 pairs. The static condition has 30.'],
+ wall:['wall_s_mean','Mean time','Mean wall time per episode, including failed attempts. Lower is faster. Each intervention scenario has 15 pairs.'],
  start:['ttfa_s_mean','First tool call','Mean time until the first measured tool call, including perception. Lower is faster. Only episodes with a recorded call enter this metric.'],
  solved:['solved','Solved','Final task success as a count of trials. Bar lengths show proportions. A task can succeed even if the arm moved during a pause signal.']
 };
 switches($('#measures'),Object.fromEntries(Object.entries(metrics).map(([k,m])=>[k,m[1]])),k=>{
-  const [field,,text]=metrics[k], counts=k==='solved', max=counts?1:k==='start'?1.2:24;
+  const [field,,text]=metrics[k], counts=k==='solved', max=counts?1:k==='start'?6.5:44;
   const length=obj=>100*obj[field]/(counts?obj.n:max);
   const fmt=obj=>counts?obj.solved+'/'+obj.n:obj[field].toFixed(k==='start'?3:2)+' s';
   $('#comparison').innerHTML='<div class="data-row heading"><span>Scenario</span><span class="val">'+harnesses[0]+'</span><span></span><span class="val">'+harnesses[1]+'</span></div>'+

@@ -77,8 +77,8 @@ const rt=results.rt.rt_redirect;
 const redirect=m=>[rt.release[m],rt.skydive_duplex[m]];
 const [delayA,delayB]=redirect('reaction_latency_s_mean');
 bench('reaction-body',[
- row('Extra steps on the old goal',...redirect('wasted_steps_mean'),{unit:' steps',scale:16,delta:'−100%'}),
- row('Time to next tool call',delayA,delayB,{decimals:3,scale:1.5,delta:'−'+((1-delayB/delayA)*100).toFixed(1)+'%'})
+ row('Extra steps on the old goal',...redirect('wasted_steps_mean'),{unit:' steps',scale:18,delta:'−100%'}),
+ row('Time to next tool call',delayA,delayB,{decimals:3,scale:2.5,delta:'−'+((1-delayB/delayA)*100).toFixed(1)+'%'})
 ]);
 const tasks=results.robodojo.per_task,coreNames=Object.keys(results.dojo.tasks);
 const labels={...taskNames,arrange_largest_number:'Arrange largest number',build_tower:'Build tower',deposit_coin:'Deposit coin',fold_clothes:'Fold clothes',fold_clothes_random:'Fold clothes (random)',insert_key:'Insert key',insert_tubes:'Insert tubes',organize_table:'Organize table',plug_in_charger:'Plug in charger',pour_by_language:'Pour by language',press_by_number:'Press by number',push_T:'Push T',stack_blocks_by_language:'Stack by language',stack_blocks_random:'Stack blocks (random)',stack_bowls_random:'Stack bowls (random)',swap_blocks:'Swap blocks'};

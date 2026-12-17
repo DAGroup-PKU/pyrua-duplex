@@ -91,29 +91,29 @@ We now retire the bowl’s tabletop location after a confirmed grasp, while cont
 
 ## Simulation results
 
-RT-Bench · 15.6 to 0 extra steps after a goal change, with 2.14× faster median episodes for moving targets. RoboDojo · 1.46× policy speedup on the ten core tasks.
+RT-Bench · 17.53 to 0 extra steps after a goal change, with 2.42× faster median episodes for moving targets (13/15 vs. 7/15 solved). RoboDojo · 1.46× policy speedup on the ten core tasks.
 
 ## How quickly can the robot switch goals?
 
-Across 15 paired redirects, both harnesses solved **14 of 15** tasks. The difference was visible much earlier. After the instruction changed, PyRUA Coder Harness took another 15.6 steps on average in the old cell. PyRUA-Duplex+Coder took **zero**.
+Across 15 paired redirects, both harnesses solved **15 of 15** tasks. The difference was visible much earlier. After the instruction changed, PyRUA Coder Harness took another 17.53 steps on average in the old cell. PyRUA-Duplex+Coder took **zero**.
 
-When the target moved, both harnesses solved **12 of 15** trials. Duplex was faster in all nine pairs where both succeeded. Across all 15 pairs, median episode time fell from 19.39 to **9.04 seconds**.
+When the target moved, PyRUA-Duplex+Coder solved **13 of 15** trials, compared with **7 of 15** for PyRUA Coder Harness. Duplex was faster in all seven pairs where both succeeded. Across all 15 pairs, median episode time fell from 23.53 to **9.71 seconds** (**2.42×**).
 
-How often did the robot finish without closing the gripper a second time? In a [post-hoc analysis](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#rt-bench) of the recorded actions, Duplex solved **12 of 15** trials with one close cycle. The baseline solved **0 of 15** that way.
+How often did the robot finish without closing the gripper a second time? In a [post-hoc analysis](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/PYRUA_DUPLEX.md#rt-bench) of the recorded actions, Duplex solved **11 of 15** trials with one close cycle. The baseline solved **0 of 15** that way.
 
-### RT-Bench · All five scenarios and scoring
+### RT-Bench · All four intervention scenarios and scoring
 
 [Explore RT-Bench results](https://dagroup-pku.github.io/pyrua-duplex/read.html#reaction)
 
 We count a new close cycle when the gripper switches from open to close. Holding or repeating the close command adds no cycle. This is a retry measure. Contact quality on the first grasp was not scored. [Per-episode measurements](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/Duplex/docs/benchmarks/rt_bench_3seed_pairs.jsonl)
 
-After a slip, the mean number of extra steps fell from 11.47 to 5.67. Duplex recovered in 14 of 15 trials and the baseline in 15 of 15.
+After a slip, the mean number of extra steps fell from 10.47 to 7.40. Duplex recovered in 12 of 15 trials and the baseline in 14 of 15.
 
-RT-Bench runs in LIBERO. Each runtime sees the same ten static tasks and five tasks per intervention, each with three matching seeds. Each runtime ran 90 episodes. Task success uses the simulator’s final task check. We count control calls made during a simulated pause separately.
+RT-Bench runs in LIBERO across four intervention scenarios (five tasks each, three matching seeds; 60 pairs, 120 episodes total). Across all 60 pairs, Duplex solved 55 of 60 tasks versus 51 of 60 for the baseline (mean episode time 18.84 vs. 25.38 s; median 12.35 vs. 19.97 s). Task success uses the simulator’s final task check. The first five concurrent redirect episodes in both harnesses include cold-start initialization (~80–89 s total, ~15–16 s to first tool call); the remaining ten redirect pairs average 12.92 vs. 19.82 s. We count control calls made during a simulated pause separately.
 
 For a redirect we count completed simulation steps in the original cell after the instruction changes. Reaction time ends at the first measured tool call in a later cell, including perception calls. The mean uses episodes with that timing recorded. The 0.2 ms label in the redirect trace refers to software cancellation. None of these measurements establishes a physical stopping time.
 
-The benchmark injects text updates and pause signals. For a slide or a drop it changes the simulated object without telling the policy. In the 1.5-second pause test, mean action calls during the active signal were 12.27 for PyRUA Coder Harness and 0 for PyRUA-Duplex+Coder. The simulator supplies the signal directly, so this test says nothing about hand detection.
+The benchmark injects text updates and pause signals. For a slide or a drop it changes the simulated object without telling the policy. In the 1.5-second pause test, mean action calls during the active signal were 14.60 for PyRUA Coder Harness and 0 for PyRUA-Duplex+Coder. The simulator supplies the signal directly, so this test says nothing about hand detection.
 
 ## Faster on all ten core RoboDojo tasks
 
