@@ -1,5 +1,7 @@
 # PyRUA-Duplex
 
+### This is a page repo. The code of Pyrua-Duplex is placed in https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex
+
 **[Read the PyRUA-Duplex blog and watch the robot demos](https://dagroup-pku.github.io/pyrua-duplex/)**
 
 PyRUA-Duplex lets a robot follow a new voice instruction while it moves. The runtime streams Python from PyRUA-Coder and can interrupt a motion when the goal changes.
