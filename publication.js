@@ -169,12 +169,21 @@ const paper=(()=>{
     cache.set(id,file);
     try{await filmDB(id,file);return true}catch{return false}
   }
+  // A stored draft keeps its author edits when bundled videos are remastered.
+  for(const film of state.films){
+    const original=seed.films.find(i=>i.id===film.id&&i.asset===film.asset&&i.asset);
+    if(original)film.size=original.size;
+  }
+  function filmSource(name,ext){
+    const cacheKey=location.protocol==='file:'?'':'?v=smooth-20261217';
+    return 'assets/'+name+'.'+ext+cacheKey;
+  }
   async function resolveFilm(clip,forExport=false){
     if(cache.has(clip.id))return cache.get(clip.id);
     const packed=document.getElementById('robot-video-'+clip.id);
     if(packed)return packed.textContent;
     if(clip.asset&&/^[a-z0-9-]+$/.test(clip.asset)){
-      const path='assets/'+clip.asset+'.mp4';
+      const path=filmSource(clip.asset,'mp4');
       if(!forExport)return path;
       const response=await fetch(path);
       if(!response.ok)throw Error('The real robot video is unavailable.');
@@ -245,7 +254,7 @@ const paper=(()=>{
       if(f.asset&&cover){
         const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src=cover.textContent;b.append(thumb);
       }else if(f.asset){
-        const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src='assets/'+f.asset+'.jpg';b.append(thumb);
+        const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src=filmSource(f.asset,'jpg');b.append(thumb);
       }else{
         const count=document.createElement('span');count.textContent=String(idx+1).padStart(2,'0');b.append(count);
       }
@@ -281,7 +290,7 @@ const paper=(()=>{
     }
     video.pause();video.removeAttribute('poster');
     const poster=document.getElementById('real-poster-'+clip.id);
-    if(clip.asset)video.poster=poster?.textContent||'assets/'+clip.asset+'.jpg';
+    if(clip.asset)video.poster=poster?.textContent||filmSource(clip.asset,'jpg');
     launch.hidden=false;video.controls=false;
     const file=await resolveFilm(clip);
     if(token!==request)return;
