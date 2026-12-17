@@ -115,7 +115,7 @@
 
 
 
-<script id="article-state" type="application/json">{"edition":"duplex-franka-20261216-r1","films":[{"id":"franka-franka","asset":"franka","label":"Overview","duration":"0:22","caption":"Change the destination, move an object or guide a handover by voice.","cues":[[0.26,2.7,"Wait. Put the blue pen in my hand instead."],[8.283,11.433,"Keep holding the white bottle and move the pen holder a little to the right."],[15.657,17.367,"Put the bottle in my hand."],[17.817,18.833,"You can let go now."]],"size":23075885},{"id":"franka-redirect-live","asset":"redirect-live","label":"Change the goal","duration":"0:34","caption":"The speaker redirects the blue pen from its holder to an open palm.","cues":[[0.34,3.04,"Pick up the blue pen."],[12.16,15.16,"Put the blue pen in the pen holder."],[18.6,22.12,"Wait. Put the blue pen in my hand instead."]],"size":35649585},{"id":"franka-bimanual","asset":"bimanual","label":"Move the pen holder","duration":"0:44","caption":"One arm holds the bottle while the other moves the pen holder and picks up the blue pen.","cues":[[0.638,3.438,"Pick up the white bottle."],[14.17,18.72,"Keep holding the white bottle and move the pen holder a little to the right."],[32.26,35.28,"Pick up the blue pen."]],"size":46273826},{"id":"franka-refine","asset":"refine","label":"Adjust the reach","duration":"0:46","caption":"Six spoken cues guide the white bottle over the blue one, then into the speaker’s hand.","cues":[[0.66,3.04,"Pick up the white bottle."],[13.03,15.69,"Move it above the blue bottle."],[21.78,24.28,"Lower it slowly. Keep holding it."],[27.02,29.57,"Lift it up and move it back a little."],[33.59,36.31,"Put the bottle in my hand."],[41.96,43.79,"You can let go now."]],"size":48915707},{"id":"franka-handover","asset":"handover","label":"Release on cue","duration":"0:24","caption":"The gripper holds the red pen above an open palm until the speaker says to let go.","cues":[[0.82,3.57,"Pick up the red pen."],[12.23,15.11,"Put the red pen in my hand."],[20.045,21.875,"You can let go now."]],"size":25650176}]}</script>
+<script id="article-state" type="application/json">{"edition":"duplex-franka-20261216-r1","films":[{"id":"franka-redirect-live","asset":"redirect-live","label":"Change the goal","duration":"0:34","caption":"The speaker redirects the blue pen from its holder to an open palm.","cues":[[0.34,3.04,"Pick up the blue pen."],[12.16,15.16,"Put the blue pen in the pen holder."],[18.6,22.12,"Wait. Put the blue pen in my hand instead."]],"size":35649585},{"id":"franka-bimanual","asset":"bimanual","label":"Move the pen holder","duration":"0:44","caption":"One arm holds the bottle while the other moves the pen holder and picks up the blue pen.","cues":[[0.638,3.438,"Pick up the white bottle."],[14.17,18.72,"Keep holding the white bottle and move the pen holder a little to the right."],[32.26,35.28,"Pick up the blue pen."]],"size":46273826},{"id":"franka-refine","asset":"refine","label":"Adjust the reach","duration":"0:46","caption":"Six spoken cues guide the white bottle over the blue one, then into the speaker’s hand.","cues":[[0.66,3.04,"Pick up the white bottle."],[13.03,15.69,"Move it above the blue bottle."],[21.78,24.28,"Lower it slowly. Keep holding it."],[27.02,29.57,"Lift it up and move it back a little."],[33.59,36.31,"Put the bottle in my hand."],[41.96,43.79,"You can let go now."]],"size":48915707},{"id":"franka-handover","asset":"handover","label":"Release on cue","duration":"0:24","caption":"The gripper holds the red pen above an open palm until the speaker says to let go.","cues":[[0.82,3.57,"Pick up the red pen."],[12.23,15.11,"Put the red pen in my hand."],[20.045,21.875,"You can let go now."]],"size":25650176}]}</script>
 
 
 <link rel="preload" as="font" href="assets/Inter.woff2" type="font/woff2" crossorigin/>
@@ -487,9 +487,6 @@ td:last-child{color:var(--red)}
 }
 .robot-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .robot-heading h2{margin:0;text-align:left}
-.film-deck .switch{margin-bottom:15px}
-.film-deck .switch button{overflow-wrap:anywhere}
-.film-deck video{display:block;width:100%;max-height:74vh;border-radius:6px;background:#13171c}
 .film-caption{margin-top:13px;font-size:15px;line-height:1.6;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
 
 
@@ -508,34 +505,138 @@ td:last-child{color:var(--red)}
 .robot-heading h2{font-size:clamp(18px,1.65vw,22px);font-weight:590;line-height:1.25;letter-spacing:-.036em}
 .robot-heading>svg{width:23px;color:var(--red);flex:none}
 .robot-heading .manage-films{margin-left:auto}
-.film-deck{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(275px,1fr);gap:15px clamp(17px,2.1vw,32px)}
-.real-stage{position:relative;aspect-ratio:16/9;isolation:isolate;border-radius:10px;overflow:hidden;background:#171a1c}
-.real-stage video{width:100%;height:100%;border-radius:0;max-height:none;aspect-ratio:16/9;display:block;object-fit:contain}
-.real-stage video::cue{font:500 clamp(11px,1.27vw,20px) Inter,Arial,sans-serif;background:#0a111ae8;color:white}
-.launch{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;gap:12px;padding:clamp(16px,2.6vw,32px);background:linear-gradient(0deg,#060a10a0,transparent 34%);font-size:16px;letter-spacing:-.02em;color:white;font-weight:540}
-.launch:hover{color:white}
-.launch svg{width:47px;height:47px;border-radius:50%;background:white;padding:14px 13px 14px 16px;color:#14191e;transition:transform .18s ease}
-.launch:hover svg{transform:scale(1.045)}
-.launch>span{line-height:47px}
-.launch:focus-visible{outline-offset:-5px;outline-color:white}
-.takes{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));min-width:0}
-.takes button{position:relative;display:grid;grid-template-columns:clamp(60px,5.5vw,82px) 1fr auto;align-items:center;gap:clamp(8px,1vw,14px);width:100%;text-align:left;letter-spacing:-.025em;font-size:clamp(14px,1.16vw,16px);font-weight:545;border-bottom:1px solid #e0e1e3;line-height:1.28;color:var(--ink)}
-.takes button:first-child{border-top:1px solid #e0e1e3}
-.takes button:is(:hover,[aria-pressed=true]){color:var(--red)}
-.takes button[aria-pressed=true]{font-weight:655}
-.takes button[aria-pressed=true]:before{content:"";position:absolute;top:20%;bottom:20%;width:3px;left:-11px;background:var(--red)}
-.takes img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
-.take-time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px;font-weight:440}
-.take-name{overflow-wrap:anywhere}
-.film-meta{display:flex;align-items:flex-start;gap:16px;grid-column:1/-1;min-width:0;color:var(--soft);font-size:14px}
-.film-caption{font-size:15px;line-height:1.45;margin:0;letter-spacing:-.012em}
-.film-actions{display:flex;gap:17px;align-items:center;flex:none;margin-left:auto}
-.film-actions a,.caption-toggle{font-size:13px;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap;line-height:1.65;font-weight:530}
+/* Hardware gallery */
+#real{container-type:inline-size}
+.robot-heading .orbit-controls{display:flex;align-items:center;margin-left:auto;gap:7px;flex:none}
+.robot-heading .manage-films{margin-left:8px}
+.orbit-controls button,.viewer-head button,.viewer-foot button{display:inline-flex;align-items:center;justify-content:center}
+.orbit-controls button{color:#252a32;width:36px;height:36px;border:1px solid var(--line);border-radius:50%}
+.orbit-controls .cycle{border-color:transparent;color:var(--soft)}
+.orbit-controls button:hover{background:#f7eff1;color:var(--red);border-color:#ecd8dd}
+.orbit-controls svg,.viewer-inner button svg,.viewer-inner a svg{width:19px;height:19px;stroke-width:1.85;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.orbit-controls .cycle svg{stroke:none;fill:currentColor;width:13px;height:13px}
+.film-count,.viewer-count,.demo-time{font-size:14px;font-weight:530;letter-spacing:.015em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.film-count{color:var(--soft)}
+.orbit-live{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+.film-deck{width:100%;display:block}
+.orbit{position:relative;padding:6px 0 24px;isolation:isolate;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.orbit-stage{width:100%;position:relative;aspect-ratio:100/34.875;perspective:142cqw;transform-style:flat;transition:transform .32s ease}
+.dragging .orbit-stage{transition:none}
+.demo-slide{position:absolute;left:19%;top:0;width:62%;height:100%;padding:0;overflow:hidden;display:block;isolation:isolate;border-radius:clamp(10px,1.3cqw,17px);background:#272934;color:#fff;cursor:pointer;backface-visibility:hidden;transform:translate3d(0,0,-35cqw) rotateY(0deg) scale(.72);box-shadow:0 5px 16px #151b251c;z-index:0;transition:transform .68s cubic-bezier(.38,.10,.20,1),z-index .68s cubic-bezier(.38,.10,.20,1),opacity .45s,box-shadow .52s}
+.demo-slide img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.demo-slide:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(7,12,18,.81),rgba(7,12,18,.27) 22%,transparent 45%)}
+.demo-slide:before{content:'';position:absolute;inset:0;pointer-events:none;background:#0a1424;opacity:.29;transition:opacity .35s}
+.demo-slide[data-side=front]{z-index:30;transform:translate3d(0,0,0) rotateY(0deg) scale(1);box-shadow:0 7px 18px -3px #11182738,0 1px 2px #0001}
+.demo-slide[data-side=left]{transform:translate3d(-62%,0,-17cqw) rotateY(28deg) scale(.86)}
+.demo-slide[data-side=right]{transform:translate3d(62%,0,-17cqw) rotateY(-28deg) scale(.86)}
+.demo-slide:is([data-side=left],[data-side=right]){z-index:10}
+.demo-slide[data-side=back]{pointer-events:none;opacity:0}
+.demo-slide[data-side=front]:before{opacity:0}
+.demo-slide:is(:hover,:focus-visible){color:white}
+.demo-slide:not([data-side=front]):hover:before{opacity:.09}
+.demo-slide:focus-visible{outline-offset:-4px;outline-color:#fff}
+.demo-slide>span{position:absolute;z-index:2;transition:opacity .3s .12s;pointer-events:none}
+.demo-slide:not([data-side=front])>span{opacity:0;transition:opacity .17s}
+.demo-play{display:grid;place-items:center;bottom:6.7%;left:4.1%;width:7.9%;aspect-ratio:1;border-radius:50%;background:#fff;color:#18202b;box-shadow:0 2px 15px #18263125}
+.demo-slide[data-side=front]:hover .demo-play{background:var(--red);color:white}
+.demo-play svg{height:41%;width:41%;margin-left:4%}
+.demo-title{left:14.45%;right:15%;bottom:13.7%;transform:translateY(50%);font-size:clamp(16px,2.2cqw,27px);font-weight:580;letter-spacing:-.035em;text-align:left;line-height:1.16;text-shadow:0 2px 9px #0004;overflow-wrap:anywhere}
+.demo-time{right:4.2%;bottom:13.7%;transform:translateY(50%);font-size:clamp(12px,1.38cqw,17px);font-weight:550;text-shadow:0 1px 4px #0007}
+.film-choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(8px,1.65cqw,22px);width:100%}
+.film-choices button{justify-content:flex-start;padding:15px 0 11px;align-items:baseline;gap:clamp(7px,1.1cqw,14px);border-top:2px solid #dedfe2;transition:border-color .28s,color .28s;font-size:clamp(13px,1.53cqw,17px);text-align:left;line-height:1.3;min-width:0}
+.film-choices strong{color:inherit;font-weight:540;letter-spacing:-.027em;overflow-wrap:anywhere}
+.film-choices span{font-size:.8em;font-weight:540;color:#6a727d;font-variant-numeric:tabular-nums}
+.film-choices button:is([aria-pressed=true],:hover){color:var(--red);border-top-color:var(--red)}
+.film-choices button[aria-pressed=true] strong{font-weight:650}
+.film-choices button:is([aria-pressed=true],:hover) span{color:inherit}
+@container(max-width:760px){
+ .orbit-stage{aspect-ratio:100/41.625}
+ .demo-slide{width:74%;left:13%}
+ .demo-slide[data-side=left]{transform:translate3d(-56%,0,-21cqw) rotateY(28deg) scale(.87)}
+ .demo-slide[data-side=right]{transform:translate3d(56%,0,-21cqw) rotateY(-28deg) scale(.87)}
+ .film-choices button{display:flex;gap:4px;flex-direction:column;line-height:1.16;padding:10px 0;align-items:flex-start}
+ .film-choices strong{font-size:clamp(12px,2.45cqw,15px)}
+ .film-choices span{font-size:12px}
+ .robot-heading{flex-wrap:wrap;gap:7px}
+ .orbit-controls button{width:32px;height:32px}
+ .robot-heading .orbit-controls{gap:5px}
+ .orbit{padding-bottom:17px}
+}
+@container(max-width:520px){
+ .orbit-stage{aspect-ratio:100/46.125}
+ .demo-slide{width:82%;left:9%;border-radius:9px}
+ .demo-slide[data-side=left]{transform:translate3d(-49%,0,-18cqw) rotateY(27deg) scale(.83)}
+ .demo-slide[data-side=right]{transform:translate3d(49%,0,-18cqw) rotateY(-27deg) scale(.83)}
+ .demo-play{width:10.6%}.demo-title{left:18%;bottom:16%;font-size:clamp(13px,4.2cqw,18px)}
+ .demo-time{bottom:16%;font-size:11px}.demo-slide:after{background:linear-gradient(0deg,#050b12de,transparent 50%)}
+ .film-count{font-size:11px}.robot-heading .orbit-controls{gap:3px}
+ .robot-heading h2{font-size:clamp(14px,4.4cqw,18px)}
+ .robot-heading .manage-films{order:3;margin-left:0}
+ .orbit-controls button{height:31px;width:31px}
+ .film-choices{gap:8px}.film-choices strong{font-size:clamp(11.5px,3.65cqw,14px)}
+}
+@container(max-width:340px){.film-count{display:none}.robot-heading>svg{display:none}.film-choices{gap:5px}}
+@media(prefers-reduced-motion:reduce){.demo-slide,.demo-slide:before,.demo-slide>span,.orbit-stage,.film-choices button{transition:none!important}}
+html.watching-film{overflow:hidden}
+#film-viewer{border:none;padding:0;color:var(--ink);background:transparent;overflow:auto;width:min(1140px,94vw,calc((100dvh - 184px)*16/9));max-width:96vw;max-height:96dvh;margin:auto;border-radius:15px;box-shadow:0 16px 120px #0006;overscroll-behavior:contain}
+#film-viewer::backdrop{background:rgba(9,14,23,.78);backdrop-filter:blur(9px)}
+.viewer-inner{background:white}
+.viewer-head,.viewer-foot{display:flex;align-items:center;padding:11px clamp(14px,2vw,26px);gap:15px}
+.viewer-head{min-height:60px;padding-block:8px}
+.viewer-count{color:var(--red);font-size:13px}
+#viewer-title{font-size:clamp(17px,2.1vw,23px);font-weight:590;letter-spacing:-.03em;line-height:1.25;overflow-wrap:anywhere}
+.viewer-close{width:38px;height:38px;margin-left:auto;border-radius:50%;background:#f0f1f3;flex-shrink:0}
+.viewer-close:hover{background:#f8eaed;color:var(--red)}
+.viewer-inner .real-stage{position:relative;aspect-ratio:16/9;isolation:isolate;background:#0d1015;overflow:hidden;container-type:inline-size}
+.viewer-inner .real-stage video{display:block;width:100%;height:100%;object-fit:contain}
+.real-stage video::cue{font:500 clamp(12px,1.5vw,22px) Inter,Arial,sans-serif;background:#0a111ae8;color:white}
+.viewer-inner .film-caption{padding:16px clamp(14px,2vw,26px);margin:0;color:#454c57;font-size:16px;letter-spacing:-.015em;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.viewer-foot{border-top:1px solid #e1e3e7;font-size:14px;font-weight:540}
+.viewer-foot button,.film-file{gap:7px;min-height:38px}
 .caption-toggle[aria-pressed=true]{color:var(--red)}
 .caption-toggle small{font-size:11px;border:1.4px solid;border-radius:4px;padding:0 2px;line-height:1.25}
-.film-actions a:hover{color:var(--red)}.film-file svg{width:15px;height:15px}
-#real:has(.takes[hidden]) .film-deck{grid-template-columns:1fr}
-.film-deck .takes:has(:only-child){display:none}
+.film-file{display:inline-flex;align-items:center;text-decoration:none}
+.viewer-inner .film-file svg{width:16px;height:16px}
+.viewer-traverse{margin-left:auto;display:flex;gap:12px}
+.viewer-traverse button{gap:3px;padding:0 6px}
+.viewer-traverse .viewer-next{background:var(--red);color:white;border-radius:6px;padding:0 12px 0 16px}
+.viewer-traverse .viewer-next:hover{background:#831126}
+@media(max-width:560px),(max-height:580px){
+ #film-viewer{width:96vw;border-radius:10px}
+ .viewer-head{min-height:50px;gap:10px}
+ .viewer-close{width:33px;height:33px}
+ .viewer-count{font-size:11px}
+ .viewer-foot{gap:12px;padding:8px 11px;font-size:13px}
+ .viewer-traverse{gap:2px}
+ .viewer-traverse .viewer-next{padding:0 6px 0 9px}
+ .viewer-inner .film-caption{font-size:14px;padding:12px 15px}
+}
+@media(max-width:380px){.viewer-foot{font-size:12px;gap:8px}.viewer-count{display:none}.viewer-traverse button{padding:0 3px;gap:0}.viewer-inner .viewer-foot svg{width:15px}}
+@media(max-height:580px) and (orientation:landscape){#film-viewer{width:min(94vw,calc((100dvh - 114px)*16/9))}.viewer-inner .film-caption{display:none}.viewer-head{min-height:0;padding-block:4px}.viewer-foot{padding-block:3px}}
+/* Perspective falls away from the centre of the stage. */
+.demo-slide[data-side=left]{transform:translate3d(-66%,0,-20cqw) rotateY(-36deg) scale(.82)}
+.demo-slide[data-side=right]{transform:translate3d(66%,0,-20cqw) rotateY(36deg) scale(.82)}
+#film-viewer{width:min(1140px,94vw,calc((100dvh - 236px)*16/9))}
+@media(max-width:560px),(max-height:580px){#film-viewer{width:96vw}}
+@media(max-height:580px) and (orientation:landscape){#film-viewer{width:min(94vw,calc((100dvh - 118px)*16/9))}}
+@media(min-width:880px) and (max-height:840px){
+ .orbit-stage{aspect-ratio:100/30.375}
+ .demo-slide{width:54%;left:23%}
+ .demo-slide[data-side=left]{transform:translate3d(-78%,0,-20cqw) rotateY(-36deg) scale(.82)}
+ .demo-slide[data-side=right]{transform:translate3d(78%,0,-20cqw) rotateY(36deg) scale(.82)}
+ .orbit{padding:2px 0 18px}
+ .film-choices button{padding:11px 0 6px}
+}
+@container(max-width:760px){
+ .demo-slide[data-side=left]{transform:translate3d(-52%,0,-21cqw) rotateY(-34deg) scale(.85)}
+ .demo-slide[data-side=right]{transform:translate3d(52%,0,-21cqw) rotateY(34deg) scale(.85)}
+}
+@container(max-width:520px){
+ .demo-slide[data-side=left]{transform:translate3d(-45%,0,-20cqw) rotateY(-31deg) scale(.83)}
+ .demo-slide[data-side=right]{transform:translate3d(45%,0,-20cqw) rotateY(31deg) scale(.83)}
+ .film-choices strong{text-wrap:balance}
+}
+
 #tldr{margin-top:clamp(52px,6vw,78px)}
 #method{margin-top:44px}
 #demos,#reaction{margin-top:50px}
@@ -547,13 +648,8 @@ td:last-child{color:var(--red)}
 #results{padding-top:45px;margin-top:70px;border-top:1px solid var(--line)}
 #results .headline-results{width:100%;margin-top:21px}
 #real .ed-resume,footer .ed-resume{position:static}
-@media(max-width:980px){.wordmark span+span{display:none}nav{gap:18px}.takes button{grid-template-columns:58px minmax(0,1fr) auto}.film-caption{font-size:14px}.film-actions{gap:10px}}
+@media(max-width:980px){.wordmark span+span{display:none}nav{gap:18px}}
 @media(max-width:840px){
- .film-deck{grid-template-columns:1fr;gap:12px}
- .takes{display:flex;gap:0;align-items:stretch;flex-wrap:wrap;justify-content:flex-start}
- .takes button,.takes button:first-child{display:flex;border:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:9px 8px 4px 0;width:20%;border-top:2px solid var(--line);font-size:14px}
- .takes button[aria-pressed=true]{border-color:var(--red)}.takes button[aria-pressed=true]:before,.takes img{display:none}.take-time{font-size:12px}
- .film-meta{flex-wrap:wrap;gap:9px}.film-actions{margin:0;gap:16px}.film-caption{width:100%}
  .nav-inner nav a[href="#resources"]{display:none}
 }
 @media(max-width:650px){
@@ -565,18 +661,11 @@ td:last-child{color:var(--red)}
  .opening .standfirst{font-size:clamp(21px,5.7vw,25px)}.opening{padding:23px 0 20px}
  .robot-heading{padding:13px 0;gap:8px}.robot-heading h2{font-size:17px}
  .robot-heading>svg{width:18px}
- .real-stage{border-radius:6px}.launch svg{width:38px;height:38px;padding:11px 10px 11px 13px}.launch span{font-size:14px;line-height:38px}
- .film-deck{gap:9px}
- .takes{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
- .takes button,.takes button:first-child{display:flex;flex-direction:row;align-items:center;justify-content:space-between;width:auto;gap:6px;font-size:13.5px;min-height:43px;padding:7px 0;border-top:1px solid #e1e4e6}
- .takes button:first-child{grid-column:1/-1}
- .takes button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 1px currentColor}
- .film-meta{gap:7px}.film-actions a,.caption-toggle{min-height:32px}.real-stage video::cue{font-size:12px}
  #sim .prose,#results .prose{width:100%}
  #sim{padding-top:34px}
 }
 @media(max-width:480px){.nav-inner nav a[href="#real"]{display:none}.nav-inner nav a[href="#method"]{display:block}.nav-inner nav{gap:12px}.nav-inner nav a{font-size:12px}}
-@media(max-width:360px){.nav-inner nav a[href="#results"]{display:none}.take-time{font-size:11px}.takes button,.takes button:first-child{font-size:12px}}
+@media(max-width:360px){.nav-inner nav a[href="#results"]{display:none}}
 @media(min-width:880px){
  .opening{position:relative;padding:clamp(22px,2vw,32px) 0 23px}
  .opening .meta{position:absolute;right:0;top:clamp(31px,2.7vw,45px)}
@@ -591,19 +680,12 @@ td:last-child{color:var(--red)}
  .opening .authors{margin-top:13px;gap:4px}
  .robot-heading{padding:13px 0 12px}
 }
-@media(max-width:650px){.takes{grid-template-rows:auto}.film-caption{width:100%}.film-actions{gap:21px}.film-meta{flex-direction:column}.opening .authors{gap:5px 13px}.nav-inner nav a[href="#method"]{display:block}}
-@media(min-width:651px){.takes{grid-template-rows:none;grid-auto-rows:1fr}}
-@media(min-width:841px){.takes{grid-auto-rows:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.launch svg{transition:none}}
-
 .fieldnote{font-size:15px;line-height:1.55;color:var(--soft);letter-spacing:-.012em} #sim>.prose,#results>.prose{width:100%} footer .ed-resume{z-index:1;background:none;box-shadow:none;color:var(--red);padding:2px}footer .ed-resume:hover{background:none;text-decoration:underline}
 
 /* Label the original motion speed separately from the user's playback setting. */
 .real-stage{container-type:inline-size}
 .film-speed{pointer-events:none;position:absolute;z-index:2;right:3%;top:5%;display:inline-flex;align-items:center;gap:.64em;padding:.28em .88em .28em .3em;font-size:clamp(10px,1.79cqw,20px);line-height:1;letter-spacing:.045em;text-transform:uppercase;font-weight:700;border-radius:.56em;background:rgba(7,20,26,.94);color:white;box-shadow:0 1px 9px #0003}
 .film-speed b{font-size:1.45em;letter-spacing:-.04em;color:#092422;background:#72f5cb;padding:.24em .37em;border-radius:.25em;font-variant-numeric:tabular-nums}
-.film-speed.is-reel b{background:#fff;color:#172531}
-.film-speed.is-reel{font-size:clamp(9px,1.63cqw,18px)}
 @media(max-width:450px){.film-speed{font-size:clamp(9px,2.75cqw,11px)}}
 
 /* PyRUA-Duplex architecture */
@@ -946,28 +1028,46 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
 <div class="author-notes"><span class="equal-contribution"><b>*</b> Equal contribution</span><span class="corresponding"><b>†</b> Corresponding author</span></div>
 <div class="hero-links"><a href="https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Duplex" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Code on GitHub</span></a></div>
 </header>
-<section class="wide" id="real" hidden aria-label="Real robot demonstrations">
+<section class="wide" id="real" hidden aria-label="Real robot demonstrations" aria-roledescription="carousel">
 <div class="robot-heading">
 <svg viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 9v4 M7 5v12 M12 2v18 M17 6v10 M22 9v4"/></svg>
 <h2>Dual-arm Franka robot</h2>
-<button class="manage-films" type="button" hidden>Manage videos</button></div>
-<div class="film-reserve" hidden><div><strong>Real robot footage</strong><p>Add a highlight reel and individual trials.</p></div><button type="button">Add videos</button></div>
+<button class="manage-films" type="button" hidden>Manage videos</button>
+<div class="orbit-controls">
+<span class="film-count" aria-hidden="true"></span>
+<button type="button" class="cycle" aria-label="Pause rotation"></button>
+<button type="button" class="orb-prev" aria-label="Previous demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+<button type="button" class="orb-next" aria-label="Next demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div></div>
+<div class="film-reserve" hidden><div><strong>Real robot footage</strong><p>Add individual trials to the gallery.</p></div><button type="button">Add videos</button></div>
 <div class="film-deck" hidden>
+<div class="orbit"><div class="orbit-stage"></div></div>
+<div role="group" class="film-choices" aria-label="Choose a demonstration"></div>
+<span class="orbit-live" role="status" aria-live="polite"></span>
+</div>
+<dialog id="film-viewer" aria-labelledby="viewer-title">
+<div class="viewer-inner">
+<div class="viewer-head"><span class="viewer-count"></span><strong id="viewer-title"></strong>
+<button type="button" class="viewer-close" aria-label="Close video" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
 <div class="real-stage">
-<video id="franka-film" controls playsinline preload="metadata"></video>
-<button type="button" class="launch" aria-label="Play overview with sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1.6Q3 .4 4.3 1.1L18 9Q19.5 10 18 11L4.3 18.9Q3 19.6 3 18Z" fill="currentColor"/></svg><span>Play overview</span></button>
+<video id="franka-film" controls playsinline preload="none"></video>
+<span class="film-speed" hidden><b></b><span></span></span>
 </div>
-<div class="takes" role="group" aria-label="Overview and four continuous real robot trials"></div>
-<div class="film-meta"><p class="film-caption" aria-live="polite"></p>
-<div class="film-actions"><button type="button" class="caption-toggle" aria-label="English subtitles" aria-pressed="true"><small>CC</small> English</button>
-<a class="film-file" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v13 M6 9l6 6 6-6 M3 16v5h18v-5"/></svg>MP4</a></div></div>
-</div>
+<p class="film-caption"></p>
+<div class="viewer-foot">
+<button class="caption-toggle" type="button" aria-label="English subtitles" aria-pressed="true"><small>CC</small> English</button>
+<a class="film-file" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13 M6 9l6 6 6-6 M3 16v5h18v-5"/></svg>MP4</a>
+<div class="viewer-traverse">
+<button type="button" class="viewer-prev" aria-label="Play previous demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Prev</button>
+<button type="button" class="viewer-next" aria-label="Play next demo">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div></div>
+</div></dialog>
 </section>
 <div class="prose intro" id="tldr">
 <p data-copy="live-quote"><em>“Wait. Put the blue pen in my hand instead.”</em></p>
 <p data-copy="live-story">The gripper is already above the pen holder when the speaker changes the destination. The robot keeps its grip, moves to the open palm and releases the pen.</p>
 <p data-copy="live-trials">A new instruction can also refine a movement or give the other arm a job. In one trial, the robot keeps a bottle in the air while moving a pen holder across the table.</p>
-<p class="fieldnote" data-copy="live-note">The overview is edited. Each of the four trials runs continuously at its recorded speed, with Mandarin speech and English subtitles.</p>
+<p class="fieldnote" data-copy="live-note">Each trial runs continuously at its recorded speed, with Mandarin speech and English subtitles.</p>
 </div>
 <section id="method">
 <div class="prose">
@@ -1582,6 +1682,7 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
   };
   document.addEventListener('keydown',e=>{
     const name=e.key.toLowerCase(), typingInput=e.target.closest('input,textarea,[contenteditable=true],[contenteditable=plaintext-only]');
+    if(document.getElementById('film-viewer')?.open)return;
     if(e.key==='Escape'){
       if(pointing){pointing=false;sync()}else if(!drawer.hidden)close();else if(cleaning)clean(false);else if(typingInput)e.target.blur();
       return;
@@ -1774,7 +1875,7 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
 
   function filmPanel(){
     heading('Real robot videos');
-    note('Arrange a short overview and up to four individual trials. The first video opens by default.');
+    note('Arrange up to four recordings. Select a title here to bring it to the front of the gallery.');
     const entry=(replace=-1)=>{
       const picker=el('input');picker.type='file';picker.multiple=replace<0;
       picker.accept='video/mp4,video/webm';picker.hidden=true;
@@ -1782,7 +1883,7 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
       picker.onchange=async()=>{
         const list=[...picker.files];
         if(!list.length)return;
-        if(replace<0&&s.films.length+list.length>5)return notify('Choose up to five videos in total.');
+        if(replace<0&&s.films.length+list.length>4)return notify('Choose up to four videos in total.');
         if(list.some(f=>!['video/mp4','video/webm'].includes(f.type)))return notify('Choose MP4 or WebM video files.');
         b.disabled=true;b.textContent='Saving…';
         const added=[];
@@ -1801,7 +1902,7 @@ html:has(body.ed-on){scroll-padding-top:calc(var(--bar) + 85px)}
       };
       main.append(picker);return b;
     };
-    if(s.films.length<5)main.append(entry());
+    if(s.films.length<4)main.append(entry());
     note('MP4 (H.264) or WebM. The files stay in this browser and travel with exported HTML.');
     s.films.forEach((item,i)=>{
       const row=el('div',undefined,'ed-film');
@@ -3058,6 +3159,9 @@ const paper=(()=>{
   const initial={...defaults,...seed};
   let state=structuredClone(initial);
   if(editor)try{const saved=localStorage.getItem(key);if(saved)state=JSON.parse(saved)}catch{}
+  // Keep local edits, dropping only the retired built-in montage.
+  state.films=(state.films||[]).filter(f=>f.id!=='franka-franka'||f.asset!=='franka');
+  if(state.changes['live-note']?.startsWith('The overview is edited.'))delete state.changes['live-note'];
   // Upgrade older local copies once. Keep a user-ordered list and any links already added.
   if(!state.layout){
     state.films ||= [];
@@ -3219,7 +3323,7 @@ const paper=(()=>{
     if(original)film.size=original.size;
   }
   function filmSource(name,ext){
-    const cacheKey=location.protocol==='file:'?'':'?v=smooth-20261217';
+    const cacheKey=location.protocol==='file:'?'':ext==='jpg'?'?v=orbit-1':'?v=smooth-20261217';
     return 'assets/'+name+'.'+ext+cacheKey;
   }
   async function resolveFilm(clip,forExport=false){
@@ -3237,115 +3341,201 @@ const paper=(()=>{
     }
     try{return await filmDB(clip.id)}catch{return null}
   }
-  // A shared player loads only the selected recording. Never advance a trial automatically.
-  const filmSection=q('#real'),deck=q('.film-deck'),tabs=q('.takes',deck),video=q('video',deck),label=q('.film-caption',deck);
-  const stage=q('.real-stage',deck),launch=q('.launch',deck),captionToggle=q('.caption-toggle',deck),save=q('.film-file',deck);
-  const badge=document.createElement('span'), speedNumber=document.createElement('b'), speedNote=document.createElement('span');
-  badge.className='film-speed';badge.hidden=true;badge.append(speedNumber,speedNote);stage.append(badge);
-  const recordedTrials=new Set(['bimanual','redirect-live','handover','refine']);
-  let currentAsset;
+  // Posters form the carousel. Only the selected recording loads into the player.
+  const filmSection=q('#real'), deck=q('.film-deck'), orbit=q('.orbit'), stage=q('.orbit-stage');
+  const viewer=q('#film-viewer'), video=q('#franka-film'), label=q('.film-caption',viewer);
+  const captionToggle=q('.caption-toggle',viewer),save=q('.film-file',viewer),badge=q('.film-speed',viewer);
+  const choices=q('.film-choices'),cycle=q('.cycle'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const hardware=new Set(['redirect-live','bimanual','refine','handover']);
+  const svg=path=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="'+path+'"/></svg>';
+  const play=svg('M6 3.5Q6 2 7.4 2.8L21 11Q22.5 12 21 13L7.4 21.2Q6 22 6 20.5Z');
+  const pause=svg('M5 4h5v16H5zM14 4h5v16h-5z');
+  const number=i=>String(i).padStart(2,'0');
+  let films=[],position=0,english=true,track,auto=!motion.matches,shown=false,hover=false,drag=null,timer;
+  const current=()=>films[position];
+  function cover(f){
+    const embedded=document.getElementById('real-poster-'+f.id);
+    return embedded?.textContent || (f.asset&&/^[a-z0-9-]+$/.test(f.asset)?filmSource(f.asset,'jpg'):'');
+  }
+  function schedule(){
+    clearTimeout(timer);
+    cycle.innerHTML=auto?pause:play;
+    cycle.title=auto?'Pause rotation':'Start rotation';
+    cycle.setAttribute('aria-label',cycle.title);
+    if(auto&&shown&&!document.hidden&&!viewer.open&&!hover&&!drag&&films.length>1)
+      timer=setTimeout(()=>select(position+1,false),6200);
+  }
+  function select(index,manual=true){
+    const n=films.length;
+    if(!n)return;
+    if(manual)auto=false;
+    position=(index+n)%n;
+    selectedID=current().id;
+    const stamp=number(position+1)+' / '+number(n);
+    q('.film-count').textContent=stamp;
+    Array.from(stage.children).forEach((node,i)=>{
+      const relative=(i-position+n)%n;
+      const side=!relative?'front':relative===1?'right':relative===n-1?'left':'back';
+      node.dataset.side=side;
+      node.tabIndex=relative?-1:0;
+      node.setAttribute('aria-hidden',String(side==='back'));
+      node.setAttribute('aria-label',(relative?'Show ':'Play ')+films[i].label);
+      node.toggleAttribute('inert',side==='back');
+      choices.children[i].setAttribute('aria-pressed',String(!relative));
+    });
+    if(manual)q('.orbit-live').textContent=stamp+' · '+current().label;
+    schedule();
+  }
+  function turn(by){
+    if(!films.length)return;
+    const inside=stage.contains(document.activeElement);
+    select(position+by);
+    if(inside)stage.children[position].focus({preventScroll:true});
+  }
+  cycle.onclick=()=>{auto=!auto;schedule()};
+  q('.orb-prev').onclick=()=>turn(-1);q('.orb-next').onclick=()=>turn(1);
+  motion.addEventListener?.('change',()=>{auto=!motion.matches;schedule()});
+  deck.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});
+  deck.addEventListener('pointerleave',()=>{hover=false;schedule()});
+  filmSection.addEventListener('focusin',e=>{if(!viewer.open&&e.target!==cycle&&e.target.matches(':focus-visible')){auto=false;schedule()}});
+  filmSection.addEventListener('keydown',e=>{
+    if(viewer.open||e.target.closest('[contenteditable=true]'))return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();turn(e.key==='ArrowRight'?1:-1);
+      if(choices.contains(e.target))choices.children[position].focus({preventScroll:true});
+    }
+  });
+  new IntersectionObserver(([entry])=>{
+    shown=entry.isIntersecting&&entry.intersectionRatio>.25;schedule();
+  },{threshold:[0,.26]}).observe(orbit);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();schedule()});
+  let suppress=0;
+  orbit.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||films.length<2)return;
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(timer);
+  });
+  orbit.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const x=e.clientX-drag.x,y=e.clientY-drag.y;
+    if(Math.abs(x)>10&&Math.abs(x)>Math.abs(y)*1.25){
+      if(!orbit.hasPointerCapture(e.pointerId))orbit.setPointerCapture(e.pointerId);
+      orbit.classList.add('dragging');
+      stage.style.transform='translateX('+Math.max(-65,Math.min(65,x*.32))+'px)';
+    }
+  });
+  function release(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    const x=e.clientX-drag.x, y=e.clientY-drag.y,wasDrag=orbit.classList.contains('dragging');
+    drag=null;stage.style.transform='';orbit.classList.remove('dragging');
+    if(wasDrag)suppress=performance.now()+320;
+    if(e.type==='pointerup'&&Math.abs(x)>32&&Math.abs(x)>Math.abs(y)*1.25)turn(x<0?1:-1);
+    else schedule();
+  }
+  window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
   function describeSpeed(){
-    const reel=currentAsset==='franka';
-    badge.hidden=!reel&&!recordedTrials.has(currentAsset);
-    badge.classList.toggle('is-reel',reel);
-    const multiplier=video.playbackRate;
-    speedNumber.textContent=Number(multiplier.toFixed(2))+'×';
-    speedNote.textContent=reel?'Edited highlights':multiplier===1?'Original speed':'Playback';
-    badge.setAttribute('aria-label',speedNumber.textContent+' · '+speedNote.textContent);
+    badge.hidden=!current()||!hardware.has(current().asset);
+    q('b',badge).textContent=Number(video.playbackRate.toFixed(2))+'×';
+    q('span',badge).textContent=video.playbackRate===1?'Original speed':'Playback';
   }
   video.addEventListener('ratechange',describeSpeed);
-  let english=true,track,hasTrack=false;
   function prepareCaptions(f){
     if(!track)track=video.addTextTrack('subtitles','English','en');
     track.mode='hidden';
     for(const cue of Array.from(track.cues||[]))track.removeCue(cue);
-    hasTrack=!!(f.asset&&f.cues?.length&&window.VTTCue);
-    captionToggle.hidden=!hasTrack;
-    if(hasTrack){
+    const enabled=!!(f.asset&&f.cues?.length&&window.VTTCue);
+    captionToggle.hidden=!enabled;
+    if(enabled){
       for(const [a,b,text] of f.cues){
         const cue=new VTTCue(a,b,text);
-        cue.line=69;cue.position=50;cue.size=90;cue.align='center';
-        track.addCue(cue);
+        cue.snapToLines=false;cue.line=76;cue.lineAlign='end';cue.position=50;cue.size=90;cue.align='center';track.addCue(cue);
       }
     }
-    track.mode=english&&hasTrack?'showing':'disabled';
+    track.mode=english&&enabled?'showing':'disabled';
     captionToggle.setAttribute('aria-pressed',String(english));
   }
   captionToggle.onclick=()=>{
-    english=!english;
-    if(track)track.mode=english?'showing':'disabled';
+    english=!english;if(track)track.mode=english?'showing':'disabled';
     captionToggle.setAttribute('aria-pressed',String(english));
   };
-  function watch(){
-    if(video.ended)video.currentTime=0;
-    video.controls=true;
-    video.play().catch(()=>{launch.hidden=false;video.controls=true});
+  function clearVideo(){
+    request++;video.pause();video.removeAttribute('src');video.removeAttribute('poster');video.load();
+    if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;save.removeAttribute('href');
   }
-  launch.onclick=watch;
-  video.onplay=()=>{launch.hidden=true;video.controls=true};
-  video.onended=()=>{video.controls=false;launch.hidden=false;launch.querySelector('span').textContent='Replay'};
-  video.onerror=()=>{if(video.getAttribute('src')){label.hidden=false;label.textContent='This video could not load. Select a different take or open the MP4 directly.'}};
-  const visibility=new IntersectionObserver(entries=>{
-    if(!entries[0].isIntersecting&&!document.fullscreenElement&&!video.webkitDisplayingFullscreen)video.pause();
+  function fail(message){label.hidden=false;label.textContent=message}
+  async function watch(i){
+    if(!films.length)return;
+    select(i);clearVideo();
+    const f=current(),token=request;
+    if(!viewer.open)viewer.showModal();
+    document.documentElement.classList.add('watching-film');
+    q('.viewer-count').textContent=number(position+1)+' / '+number(films.length);
+    q('#viewer-title').textContent=f.label;
+    label.textContent=f.caption||'';label.hidden=!f.caption;
+    video.setAttribute('aria-label',f.label);video.hidden=false;save.hidden=true;captionToggle.hidden=true;
+    if(cover(f))video.poster=cover(f);
+    describeSpeed();
+    try{
+      const file=await resolveFilm(f);
+      if(token!==request||!viewer.open)return;
+      if(!file){video.hidden=true;fail('Select the video again in the editor to play this local clip.');return}
+      if(typeof file==='string')video.src=file;
+      else{videoURL=URL.createObjectURL(file);video.src=videoURL}
+      save.href=video.src;save.download=(f.asset||f.id)+(String(file.type).includes('webm')?'.webm':'.mp4');save.hidden=false;
+      video.load();prepareCaptions(f);
+      video.play().catch(()=>{ /* Native controls remain available if autoplay is blocked. */ });
+    }catch{if(token===request)fail('This clip is unavailable. Please try again.')}
+  }
+  video.onerror=()=>{if(video.getAttribute('src'))fail('The video could not load. Try the MP4 link instead.')};
+  q('.viewer-close').onclick=()=>viewer.close();
+  q('.viewer-prev').onclick=()=>watch(position-1);
+  q('.viewer-next').onclick=()=>watch(position+1);
+  viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+  viewer.addEventListener('keydown',e=>{
+    if(e.target!==video&&['ArrowRight','ArrowLeft'].includes(e.key)){
+      e.preventDefault();watch(position+(e.key==='ArrowRight'?1:-1));
+    }
+    e.stopPropagation();
   });
-  visibility.observe(stage);
-  function drawTabs(clips,selected){
-    tabs.replaceChildren();
-    for(const [idx,f] of clips.entries()){
-      const b=document.createElement('button');b.type='button';b.dataset.film=f.id;
-      b.setAttribute('aria-pressed',String(f.id===selected.id));b.setAttribute('aria-controls','franka-film');
-      const cover=document.getElementById('real-poster-'+f.id);
-      if(f.asset&&cover){
-        const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src=cover.textContent;b.append(thumb);
-      }else if(f.asset){
-        const thumb=document.createElement('img');thumb.alt='';thumb.width=96;thumb.height=54;thumb.src=filmSource(f.asset,'jpg');b.append(thumb);
-      }else{
-        const count=document.createElement('span');count.textContent=String(idx+1).padStart(2,'0');b.append(count);
+  viewer.addEventListener('close',()=>{
+    if(viewer.open)return;
+    clearVideo();document.documentElement.classList.remove('watching-film');
+    stage.children[position]?.focus({preventScroll:true});schedule();
+  });
+  function showFilms(preferred){
+    if(viewer.open)viewer.close();
+    films=state.films||[];
+    const draft=editor&&!document.body.classList.contains('studio-clean');
+    const has=films.length>0;
+    q('.nav-real').hidden=!has;filmSection.hidden=!draft&&!has;deck.hidden=!has;
+    choices.hidden=q('.orbit-controls').hidden=q('.viewer-traverse').hidden=films.length<2;
+    q('.film-reserve').hidden=!draft||has;q('.manage-films').hidden=!draft||!has;
+    stage.replaceChildren();choices.replaceChildren();
+    if(!has){clearTimeout(timer);selectedID=null;return}
+    films.forEach((f,i)=>{
+      const card=document.createElement('button'),name=document.createElement('span'),thumb=cover(f);
+      card.className='demo-slide';card.type='button';card.dataset.film=f.id;
+      card.setAttribute('aria-haspopup','dialog');
+      if(thumb){
+        const img=new Image();img.src=thumb;img.width=1600;img.height=900;img.alt='';img.draggable=false;
+        card.append(img);
       }
-      const text=document.createElement('span');text.className='take-name';text.textContent=f.label;b.append(text);
-      if(f.duration){const time=document.createElement('span');time.className='take-time';time.textContent=f.duration;b.append(time)}
-      b.onclick=()=>showFilms(f.id,true);
-      tabs.append(b);
-    }
-  }
-  async function showFilms(preferred,start=false){
-    const clips=state.films||[], draft=editor&&!document.body.classList.contains('studio-clean');
-    const token=++request;
-    q('.nav-real').hidden=!clips.length;
-    filmSection.hidden=!draft&&!clips.length;
-    deck.hidden=!clips.length;tabs.hidden=clips.length<2;
-    q('.film-reserve').hidden=!draft||!!clips.length;
-    q('.manage-films').hidden=!draft||!clips.length;
-    if(!clips.length){
-      video.pause();video.removeAttribute('src');video.load();tabs.replaceChildren();
-      if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;selectedID=null;return;
-    }
-    const clip=clips.find(x=>x.id===(preferred||selectedID))||clips[0];
-    if(!start||tabs.children.length!==clips.length)drawTabs(clips,clip);
-    else for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.film===clip.id));
-    currentAsset=clip.asset;describeSpeed();
-    label.textContent=clip.caption;label.hidden=!clip.caption;
-    video.setAttribute('aria-label',clip.label);
-    launch.setAttribute('aria-label','Play '+clip.label+' with sound');
-    launch.querySelector('span').textContent=clip.asset==='franka'?'Play overview':'Play video';
-    if(clip.id===selectedID&&video.getAttribute('src')){
-      if(start){video.currentTime=0;watch()}
-      return;
-    }
-    video.pause();video.removeAttribute('poster');
-    const poster=document.getElementById('real-poster-'+clip.id);
-    if(clip.asset)video.poster=poster?.textContent||filmSource(clip.asset,'jpg');
-    launch.hidden=false;video.controls=false;
-    const file=await resolveFilm(clip);
-    if(token!==request)return;
-    selectedID=clip.id;video.hidden=!file;save.hidden=!file;
-    if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;
-    if(!file){video.removeAttribute('src');label.hidden=false;label.textContent='This local clip is unavailable. Please select the video again.';return}
-    if(typeof file==='string')video.src=file;
-    else {videoURL=URL.createObjectURL(file);video.src=videoURL}
-    save.href=video.src;save.download=(clip.asset||clip.id)+(String(file.type).includes('webm')?'.webm':'.mp4');
-    video.load();prepareCaptions(clip);
-    if(start)watch();
+      const playIcon=document.createElement('span');playIcon.className='demo-play';playIcon.innerHTML=play;
+      name.className='demo-title';name.textContent=f.label;card.append(playIcon,name);
+      if(f.duration){
+        const time=document.createElement('span');time.className='demo-time';time.textContent=f.duration;card.append(time);
+      }
+      card.onclick=e=>{
+        if(e.detail&&performance.now()<suppress)return;
+        if(i===position)watch(i);else select(i);
+      };
+      stage.append(card);
+      const nav=document.createElement('button');nav.type='button';nav.dataset.film=f.id;
+      nav.setAttribute('aria-label','Play '+f.label);nav.setAttribute('aria-haspopup','dialog');
+      const ix=document.createElement('span');ix.textContent=number(i+1);
+      const word=document.createElement('strong');word.textContent=f.label;
+      nav.append(ix,word);nav.onclick=()=>watch(i);choices.append(nav);
+    });
+    select(Math.max(0,films.findIndex(f=>f.id===(preferred||selectedID))),!!preferred);
   }
   showFilms();
   return {editor,template,state,key,initial,original,nodes,url,bind,byline,refreshBib,restore,sanitize,download,bib,asset,showFilms,cacheFilm,resolveFilm,filmSource};

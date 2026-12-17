@@ -13,7 +13,7 @@ Yintianrun Zhang<sup>*</sup> · [Kewei Zhang](https://xiwen1.github.io/)<sup>*</
 
 ## Real-time voice control on a dual-arm Franka robot
 
-Watch the [22-second overview](assets/franka.mp4) or choose a continuous trial. All four clips run at recorded speed and include enhanced Mandarin speech. The player provides English captions.
+Select a recording in the [interactive gallery](https://dagroup-pku.github.io/pyrua-duplex/#real) to watch it at full size. All four clips run at recorded speed and include enhanced Mandarin speech. The player provides English captions.
 
 - [Change the goal](assets/redirect-live.mp4)
 - [Move the pen holder](assets/bimanual.mp4)

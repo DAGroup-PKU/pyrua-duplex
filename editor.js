@@ -193,6 +193,7 @@ function startWorkbench(paper){
   };
   document.addEventListener('keydown',e=>{
     const name=e.key.toLowerCase(), typingInput=e.target.closest('input,textarea,[contenteditable=true],[contenteditable=plaintext-only]');
+    if(document.getElementById('film-viewer')?.open)return;
     if(e.key==='Escape'){
       if(pointing){pointing=false;sync()}else if(!drawer.hidden)close();else if(cleaning)clean(false);else if(typingInput)e.target.blur();
       return;
@@ -385,7 +386,7 @@ function startWorkbench(paper){
 
   function filmPanel(){
     heading('Real robot videos');
-    note('Arrange a short overview and up to four individual trials. The first video opens by default.');
+    note('Arrange up to four recordings. Select a title here to bring it to the front of the gallery.');
     const entry=(replace=-1)=>{
       const picker=el('input');picker.type='file';picker.multiple=replace<0;
       picker.accept='video/mp4,video/webm';picker.hidden=true;
@@ -393,7 +394,7 @@ function startWorkbench(paper){
       picker.onchange=async()=>{
         const list=[...picker.files];
         if(!list.length)return;
-        if(replace<0&&s.films.length+list.length>5)return notify('Choose up to five videos in total.');
+        if(replace<0&&s.films.length+list.length>4)return notify('Choose up to four videos in total.');
         if(list.some(f=>!['video/mp4','video/webm'].includes(f.type)))return notify('Choose MP4 or WebM video files.');
         b.disabled=true;b.textContent='Saving…';
         const added=[];
@@ -412,7 +413,7 @@ function startWorkbench(paper){
       };
       main.append(picker);return b;
     };
-    if(s.films.length<5)main.append(entry());
+    if(s.films.length<4)main.append(entry());
     note('MP4 (H.264) or WebM. The files stay in this browser and travel with exported HTML.');
     s.films.forEach((item,i)=>{
       const row=el('div',undefined,'ed-film');

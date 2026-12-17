@@ -13,10 +13,6 @@ DAGroup, Peking University · December 2026
 
 ## Dual-arm Franka robot
 
-[Overview · 0:22](assets/franka.mp4)
-
-Change the destination, move an object or guide a handover by voice.
-
 [Change the goal · 0:34](assets/redirect-live.mp4)
 
 The speaker redirects the blue pen from its holder to an open palm.
@@ -39,7 +35,7 @@ The gripper is already above the pen holder when the speaker changes the destina
 
 A new instruction can also refine a movement or give the other arm a job. In one trial, the robot keeps a bottle in the air while moving a pen holder across the table.
 
-The overview is edited. Each of the four trials runs continuously at its recorded speed, with Mandarin speech and English subtitles.
+Each trial runs continuously at its recorded speed, with Mandarin speech and English subtitles.
 
 ## How Duplex responds mid-action
 
